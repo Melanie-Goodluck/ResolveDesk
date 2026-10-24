@@ -5,6 +5,7 @@ import time
 from ollama import Client
 from order_tools import get_order
 from refund_rules import assess_refund
+from proposal_confirmation import confirm_and_save_proposal
 
 
 MODEL = "qwen3:1.7b"
@@ -70,7 +71,7 @@ def format_refund_response(result: dict) -> str:
         "Please contact support.",
     )
 
-def investigate(question: str) -> str:
+def investigate(question: str, proposal_handler=None) -> str:
     supplied_order_ids = {
         match.upper()
         for match in re.findall(
@@ -183,6 +184,12 @@ def investigate(question: str) -> str:
         print("Tool result:", json.dumps(result))
         
         if tool_name == "check_refund":
+            if (
+                result.get("decision") == "eligible_for_proposal"
+                and proposal_handler is not None
+            ):
+                return proposal_handler(result, DEMO_CUSTOMER_ID)
+
             return format_refund_response(result)
 
         messages.append({
@@ -207,7 +214,7 @@ def main():
     started = time.perf_counter()
 
     try:
-        answer = investigate(question)
+        answer = investigate(question, proposal_handler=confirm_and_save_proposal)
         print("\nResponse:", answer)
     except Exception as exc:
         print(f"\nInvestigation failed ({type(exc).__name__}): {exc}")
