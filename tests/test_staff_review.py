@@ -1,3 +1,4 @@
+from migrate_orders import migrate_orders
 import sqlite3
 import tempfile
 import unittest
@@ -13,12 +14,14 @@ class StaffReviewTests(unittest.TestCase):
         self.temp_directory = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp_directory.cleanup)
         self.db_path = Path(self.temp_directory.name) / "test.sqlite3"
+        migrate_orders(self.db_path, backup=False)
 
     def test_missing_database_returns_empty_without_creating_file(self):
-        result = list_pending_proposals(self.db_path)
+        missing = self.db_path.parent / "missing.sqlite3"
+        result = list_pending_proposals(missing)
 
         self.assertEqual(result, [])
-        self.assertFalse(self.db_path.exists())
+        self.assertFalse(missing.exists())
 
     def test_pending_proposal_is_visible(self):
         created = create_refund_proposal(

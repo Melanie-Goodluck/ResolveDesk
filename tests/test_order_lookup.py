@@ -1,3 +1,4 @@
+from db_test_support import IsolatedOrdersTestCase
 import unittest
 from unittest.mock import patch
 
@@ -5,7 +6,7 @@ from agent_demo import investigate
 from order_tools import get_order
 
 
-class OrderLookupTests(unittest.TestCase):
+class OrderLookupTests(IsolatedOrdersTestCase):
     def test_customer_can_access_own_order(self):
         result = get_order("RD-1001", "CUST-001")
 

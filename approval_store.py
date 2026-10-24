@@ -5,11 +5,9 @@ from pathlib import Path
 from uuid import uuid4
 
 from refund_rules import assess_refund
+from database import DEFAULT_DB_PATH, connect_existing
 
 
-DEFAULT_DB_PATH = (
-    Path(__file__).resolve().parent / "data" / "resolvedesk.sqlite3"
-)
 
 
 def create_refund_proposal(
@@ -18,23 +16,7 @@ def create_refund_proposal(
     db_path: Path = DEFAULT_DB_PATH,
 ) -> dict:
     """Save an eligible proposal without executing a refund."""
-    assessment = assess_refund(order_id, customer_id)
-
-    if assessment["decision"] != "eligible_for_proposal":
-        return {
-            "created": False,
-            "reason": "not_eligible_for_proposal",
-            "assessment": assessment,
-        }
-
-    customer_id = customer_id.strip()
-    order_id = assessment["order_id"]
-
-    db_path = Path(db_path)
-    db_path.parent.mkdir(parents=True, exist_ok=True)
-
-    connection = sqlite3.connect(db_path, timeout=10)
-    connection.row_factory = sqlite3.Row
+    connection = connect_existing(db_path)
 
     try:
         connection.execute("""
@@ -62,6 +44,17 @@ def create_refund_proposal(
 
         # Keep the duplicate check and insertion in one transaction.
         connection.execute("BEGIN IMMEDIATE")
+
+        assessment = assess_refund(order_id, customer_id, connection=connection)
+        if assessment["decision"] != "eligible_for_proposal":
+            connection.rollback()
+            return {
+                "created": False,
+                "reason": "not_eligible_for_proposal",
+                "assessment": assessment,
+            }
+        customer_id = customer_id.strip()
+        order_id = assessment["order_id"]
 
         existing = connection.execute(
             """

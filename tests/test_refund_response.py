@@ -1,3 +1,4 @@
+from db_test_support import IsolatedOrdersTestCase
 import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -5,7 +6,7 @@ from unittest.mock import patch
 from agent_demo import investigate
 
 
-class RefundResponseTests(unittest.TestCase):
+class RefundResponseTests(IsolatedOrdersTestCase):
     def test_staff_review_returns_controlled_message_without_second_ai_call(self):
         tool_call = SimpleNamespace(
             function=SimpleNamespace(

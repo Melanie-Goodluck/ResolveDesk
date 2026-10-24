@@ -1,43 +1,25 @@
-import json
-from pathlib import Path
+from contextlib import closing
+
+from database import connect_existing
 
 
-DATA_PATH = Path(__file__).resolve().parent / "data" / "orders.json"
-
-
-def get_order(order_id: str, customer_id: str) -> dict:
-    """Return an order only when it belongs to the specified customer."""
+def get_order(order_id: str, customer_id: str, db_path=None, *, connection=None) -> dict:
+    """Read an owned order from SQLite, optionally in the caller's transaction."""
     if not isinstance(order_id, str) or not order_id.strip():
-        return {"ok": False, "error": "invalid_order_id"}
-
+        return {'ok': False, 'error': 'invalid_order_id'}
     if not isinstance(customer_id, str) or not customer_id.strip():
-        return {"ok": False, "error": "invalid_customer_id"}
-
-    order_id = order_id.strip().upper()
-    customer_id = customer_id.strip()
-
-    with DATA_PATH.open(encoding="utf-8") as file:
-        orders = json.load(file)
-
-    for order in orders:
-        if (
-            order["order_id"] == order_id
-            and order["customer_id"] == customer_id
-        ):
-            # Return only the fields needed for the investigation.
-            return {
-                "ok": True,
-                "snapshot_date": "2026-10-24",
-                "order": {
-                    key: value
-                    for key, value in order.items()
-                    if key != "customer_id"
-                },
-            }
-
-    # Use the same response for missing and inaccessible orders.
-    return {
-        "ok": False,
-        "error": "order_not_found",
-        "message": "No matching order was found for this customer.",
-    }
+        return {'ok': False, 'error': 'invalid_customer_id'}
+    if connection is None:
+        with closing(connect_existing(db_path, readonly=True)) as conn:
+            return get_order(order_id, customer_id, connection=conn)
+    row = connection.execute(
+        'SELECT * FROM orders WHERE order_id = ? AND customer_id = ?',
+        (order_id.strip().upper(), customer_id.strip()),
+    ).fetchone()
+    if row is None:
+        return {'ok': False, 'error': 'order_not_found',
+                'message': 'No matching order was found for this customer.'}
+    order = dict(row)
+    snapshot = order.pop('snapshot_date')
+    order.pop('customer_id')
+    return {'ok': True, 'snapshot_date': snapshot, 'order': order}

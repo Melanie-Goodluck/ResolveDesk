@@ -73,6 +73,7 @@ def decide_proposal(
             assessment = assess_refund(
                 proposal["order_id"],
                 proposal["customer_id"],
+                connection=connection,
             )
 
             unchanged = (

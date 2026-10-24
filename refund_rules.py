@@ -4,9 +4,9 @@ from order_tools import get_order
 POLICY_VERSION = "demo-v1"
 
 
-def assess_refund(order_id: str, customer_id: str) -> dict:
+def assess_refund(order_id: str, customer_id: str, db_path=None, *, connection=None) -> dict:
     """Assess a refund request without changing the order or moving money."""
-    lookup = get_order(order_id, customer_id)
+    lookup = get_order(order_id, customer_id, db_path, connection=connection)
 
     if not lookup["ok"]:
         return {

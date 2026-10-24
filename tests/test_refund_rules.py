@@ -1,9 +1,10 @@
+from db_test_support import IsolatedOrdersTestCase
 import unittest
 
 from refund_rules import assess_refund
 
 
-class RefundRulesTests(unittest.TestCase):
+class RefundRulesTests(IsolatedOrdersTestCase):
     def test_processing_order_can_be_proposed_for_approval(self):
         result = assess_refund("RD-1002", "CUST-001")
 

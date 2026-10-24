@@ -1,3 +1,4 @@
+from migrate_orders import migrate_orders
 import sqlite3
 import tempfile
 import unittest
@@ -14,6 +15,7 @@ class StaffDecisionTests(unittest.TestCase):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.db_path = Path(directory.name) / "test.sqlite3"
+        migrate_orders(self.db_path, backup=False)
 
         result = create_refund_proposal(
             "RD-1002", "CUST-001", db_path=self.db_path
