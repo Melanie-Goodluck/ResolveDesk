@@ -1,13 +1,13 @@
 """Local authenticated customer order lookup and role checks."""
 import sqlite3
 from typing import Annotated
-from fastapi import Depends, FastAPI, HTTPException, Request, Path
+from fastapi import Depends, FastAPI, HTTPException, Request, Path, Query
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field
 import auth_store
-from order_tools import get_order
+from order_tools import get_order, list_customer_orders
 
 
 class HealthResponse(BaseModel):
@@ -21,7 +21,7 @@ class LoginRequest(BaseModel):
     password: str = Field(min_length=1, max_length=128, repr=False)
 
 
-app = FastAPI(title='ResolveDesk API', version='0.4.0',
+app = FastAPI(title='ResolveDesk API', version='0.5.0',
               description='Demo catalogue, customer-owned orders and purchase items. Refund actions are not exposed.')
 bearer = HTTPBearer(auto_error=False)
 
@@ -29,7 +29,7 @@ bearer = HTTPBearer(auto_error=False)
 @app.middleware('http')
 async def prevent_auth_caching(request: Request, call_next):
     response = await call_next(request)
-    if request.url.path.startswith(('/api/auth/', '/api/staff/', '/api/orders/')):
+    if request.url.path == '/api/orders' or request.url.path.startswith(('/api/auth/', '/api/staff/', '/api/orders/')):
         response.headers['Cache-Control'] = 'no-store'
     return response
 
@@ -115,6 +115,26 @@ def customer_user(user: Annotated[dict, Depends(current_user)]):
     if user['role'] != 'customer' or not user['customer_id']:
         raise HTTPException(403, 'Customer access required.')
     return user
+
+
+class OrderListResponse(BaseModel):
+    orders: list[OrderDetails]
+    total: int
+    limit: int
+    offset: int
+    has_more: bool
+
+
+@app.get('/api/orders', response_model=OrderListResponse, tags=['Customer orders'])
+def read_customer_orders(
+    user: Annotated[dict, Depends(customer_user)],
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    offset: Annotated[int, Query(ge=0)] = 0,
+):
+    try:
+        return list_customer_orders(user['customer_id'], limit=limit, offset=offset)
+    except (sqlite3.Error, RuntimeError):
+        raise HTTPException(503, 'Order service unavailable.') from None
 
 
 @app.get('/api/orders/{order_id}', response_model=OrderResponse, tags=['Customer orders'])
