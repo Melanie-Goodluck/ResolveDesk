@@ -3,7 +3,9 @@ import sqlite3
 from typing import Annotated
 from fastapi import Depends, FastAPI, HTTPException, Request, Path, Query
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, FileResponse
+from fastapi.staticfiles import StaticFiles
+from pathlib import Path as FilePath
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field
 import auth_store
@@ -21,7 +23,7 @@ class LoginRequest(BaseModel):
     password: str = Field(min_length=1, max_length=128, repr=False)
 
 
-app = FastAPI(title='ResolveDesk API', version='0.5.0',
+app = FastAPI(title='ResolveDesk API', version='0.6.0',
               description='Demo catalogue, customer-owned orders and purchase items. Refund actions are not exposed.')
 bearer = HTTPBearer(auto_error=False)
 
@@ -203,3 +205,12 @@ def read_customer_order_items(
     if not result['ok']:
         raise HTTPException(404, 'Order not found.')
     return result
+
+
+STATIC_DIR = FilePath(__file__).resolve().parent / 'static'
+app.mount('/static', StaticFiles(directory=STATIC_DIR), name='static')
+
+
+@app.get('/', include_in_schema=False)
+def customer_home():
+    return FileResponse(STATIC_DIR / 'index.html', headers={'Cache-Control': 'no-store'})
