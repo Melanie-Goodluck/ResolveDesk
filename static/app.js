@@ -5,7 +5,7 @@ const money = (pence,currency='GBP') => new Intl.NumberFormat('en-GB',{style:'cu
 const words = value => value.replaceAll('_',' ').replace(/^./,c=>c.toUpperCase());
 function element(tag,text,className){const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(className)el.className=className;return el;}
 function message(text){$('notice').textContent=text;$('notice').hidden=!text;}
-function clearPrivate(){state.version++;state.token=null;state.user=null;state.offset=0;clearTimeout(state.expiry);$('order-list').replaceChildren();$('item-list').replaceChildren();$('detail-content').hidden=true;$('orders-status').textContent='';$('detail-title').textContent='Your order';$('detail-badge').replaceChildren();$('account-label').textContent='';$('account-button').textContent='Sign in ↗';}
+function clearPrivate(){supportChat.reset();state.version++;state.token=null;state.user=null;state.offset=0;clearTimeout(state.expiry);$('order-list').replaceChildren();$('item-list').replaceChildren();$('detail-content').hidden=true;$('orders-status').textContent='';$('detail-title').textContent='Your order';$('detail-badge').replaceChildren();$('account-label').textContent='';$('account-button').textContent='Sign in ↗';}
 function navigate(hash){if(location.hash===hash)route();else location.hash=hash;}
 function expire(){clearPrivate();message('Your session has ended. Please sign in again.');navigate('#login');}
 async function api(path,{method='GET',body,privateRequest=false}={}){
@@ -29,7 +29,47 @@ async function loadOrders(){const version=state.version;$('order-list').replaceC
 async function loadDetail(id){const version=state.version;$('detail-title').textContent=id;$('detail-status').textContent='Loading order details…';$('detail-content').hidden=true;$('retry-detail').hidden=true;$('detail-badge').replaceChildren();$('item-list').replaceChildren();try{const [details,purchase]=await Promise.all([api('/api/orders/'+id,{privateRequest:true}),api('/api/orders/'+id+'/items',{privateRequest:true})]);if(version!==state.version)return;const order=details.order;$('detail-badge').append(badge(order));$('delivery-status').textContent=words(order.delivery_status);$('delivery-note').textContent=order.delivery_note;$('delivery-estimate').textContent=order.estimated_delivery_date?'Recorded delivery estimate: '+new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(order.estimated_delivery_date+'T00:00:00Z')):'No delivery estimate recorded.';$('order-total').textContent=money(order.total_pence,order.currency);$('order-refunded').textContent=money(order.refunded_pence,order.currency);
  for(const item of purchase.items){const row=element('div',undefined,'item'),text=element('div');text.append(element('h3',item.product_name),element('p',`Quantity ${item.quantity} · ${money(item.unit_price_pence,purchase.currency)} each`));row.append(illustration(item.product_id,item.product_name),text,element('span',money(item.line_total_pence,purchase.currency),'price'));$('item-list').append(row);}$('detail-status').textContent='';$('detail-content').hidden=false;
  }catch(e){if(version===state.version){$('detail-status').textContent=e.message;$('retry-detail').hidden=false;}}}
-function route(){state.version++;let page=location.hash.slice(1)||'catalogue';if((page==='orders'||page.startsWith('order/'))&&!state.token)page='login';if(page==='login'&&state.token)page='orders';const match=/^order\/(RD-[0-9]{4})$/.exec(page);let view=match?'detail':(['catalogue','login','orders'].includes(page)?page:'catalogue');for(const name of ['catalogue','login','orders','detail'])$(name+'-view').hidden=name!==view;$('catalogue-nav').classList.toggle('active',view==='catalogue');$('orders-nav').classList.toggle('active',view==='orders'||view==='detail');if(view==='catalogue'&&!state.products.length)loadProducts();if(view==='orders')loadOrders();if(view==='detail')loadDetail(match[1]);}
-$('login-form').addEventListener('submit',async event=>{event.preventDefault();$('login-error').textContent='';$('login-submit').disabled=true;const username=$('username').value.trim(),password=$('password').value;try{const data=await api('/api/auth/login',{method:'POST',body:{username,password}});state.token=data.access_token;state.user=data.user;if(data.user.role!=='customer'){await api('/api/auth/logout',{method:'POST',privateRequest:true});clearPrivate();$('login-error').textContent='This page is for customers. The staff workspace is not available in this interface yet.';return;}state.expiry=setTimeout(expire,data.expires_in*1000);$('account-label').textContent=data.user.username;$('account-button').textContent='Sign out';$('password').value='';message('');navigate('#orders');}catch(e){$('login-error').textContent=e.message;}finally{$('password').value='';$('login-submit').disabled=false;}});
+function route(){state.version++;let page=location.hash.slice(1)||'catalogue';if((page==='orders'||page==='support'||page.startsWith('order/'))&&!state.token)page='login';if(page==='login'&&state.token)page='orders';const match=/^order\/(RD-[0-9]{4})$/.exec(page);let view=match?'detail':(['catalogue','login','orders','support'].includes(page)?page:'catalogue');for(const name of ['catalogue','login','orders','detail','support'])$(name+'-view').hidden=name!==view;$('catalogue-nav').classList.toggle('active',view==='catalogue');$('orders-nav').classList.toggle('active',view==='orders'||view==='detail');$('support-nav').classList.toggle('active',view==='support');if(view==='catalogue'&&!state.products.length)loadProducts();if(view==='orders')loadOrders();if(view==='detail')loadDetail(match[1]);}
+$('login-form').addEventListener('submit',async event=>{event.preventDefault();$('login-error').textContent='';$('login-submit').disabled=true;const username=$('username').value.trim(),password=$('password').value;try{const data=await api('/api/auth/login',{method:'POST',body:{username,password}});state.token=data.access_token;state.user=data.user;if(data.user.role!=='customer'){await api('/api/auth/logout',{method:'POST',privateRequest:true});clearPrivate();$('login-error').textContent='This page is for customers. The staff workspace is not available in this interface yet.';return;}state.expiry=setTimeout(expire,data.expires_in*1000);$('account-label').textContent=data.user.username;$('account-button').textContent='Sign out';$('password').value='';message('');navigate(location.hash==='#support'?'#support':'#orders');}catch(e){$('login-error').textContent=e.message;}finally{$('password').value='';$('login-submit').disabled=false;}});
 $('account-button').addEventListener('click',async()=>{if(!state.token){message('');location.hash='#login';return;}$('account-button').disabled=true;try{await api('/api/auth/logout',{method:'POST',privateRequest:true});clearPrivate();message('You have signed out.');navigate('#catalogue');}catch(e){message(state.token?'Sign-out could not be confirmed. Please try again. '+e.message:e.message);}finally{$('account-button').disabled=false;}});
+const supportChat = ResolveDeskSupport.createSupportController({
+  getToken: () => state.token,
+  request: question => api('/api/support/investigate', {method:'POST', body:{question}, privateRequest:true}),
+  view: {
+    reset() {
+      $('support-messages').replaceChildren();
+      $('support-question').value = '';
+      $('support-empty').hidden = false;
+    },
+    pending(busy) {
+      $('support-send').disabled = busy;
+      $('support-question').disabled = busy;
+      $('clear-support').disabled = busy;
+      $('support-send').textContent = busy ? 'Checking…' : 'Send question →';
+      $('support-status').textContent = busy ? 'Checking your question. The local model may take a minute to respond.' : '';
+    },
+    error(text) {
+      $('support-error').textContent = text;
+      $('support-error').hidden = !text;
+    },
+    append(role, text) {
+      $('support-empty').hidden = true;
+      const row = element('article', undefined, 'chat-message ' + role);
+      row.append(element('p', role === 'customer' ? 'You' : 'ResolveDesk assistant', 'message-author'), element('p', text, 'message-text'));
+      const log = $('support-messages');
+      log.append(row);
+      // Bound retained display history; the API receives only the current question.
+      while (log.children.length > 20) log.firstElementChild.remove();
+      log.scrollTop = log.scrollHeight;
+    },
+    success() { $('support-question').value = ''; }
+  }
+});
+$('support-form').addEventListener('submit', event => {
+  event.preventDefault();
+  supportChat.submit($('support-question').value);
+});
+$('clear-support').addEventListener('click', () => {
+  if (!supportChat.isBusy()) { supportChat.reset(); $('support-question').focus(); }
+});
 $('search').addEventListener('input',renderProducts);$('category').addEventListener('change',renderProducts);$('retry-products').addEventListener('click',loadProducts);$('refresh-orders').addEventListener('click',()=>{state.offset=0;route();});$('previous-page').addEventListener('click',()=>{state.offset=Math.max(0,state.offset-state.pageSize);route();});$('next-page').addEventListener('click',()=>{state.offset+=state.pageSize;route();});$('retry-detail').addEventListener('click',route);window.addEventListener('hashchange',route);route();

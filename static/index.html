@@ -5,12 +5,12 @@
 <meta name="description" content="ResolveDesk demo shop: browse desk essentials and view your orders.">
 <title>ResolveDesk — Your workspace, sorted.</title>
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/static/styles.css"><script src="/static/app.js" defer></script>
+<link rel="stylesheet" href="/static/styles.css"><script src="/static/support-controller.js" defer></script><script src="/static/app.js" defer></script>
 </head>
 <body>
 <div class="demo-strip">RESOLVEDESK DEMO SHOP <span>Fictional products · No real purchases or payments</span></div>
 <header class="site-header"><a class="brand" href="#catalogue" aria-label="ResolveDesk home"><span class="brand-icon">r<span>.</span></span>ResolveDesk</a>
-<nav aria-label="Main navigation"><a href="#catalogue" id="catalogue-nav">Shop essentials</a><a href="#orders" id="orders-nav">My orders</a></nav>
+<nav aria-label="Main navigation"><a href="#catalogue" id="catalogue-nav">Shop essentials</a><a href="#orders" id="orders-nav">My orders</a><a href="#support" id="support-nav">Support</a></nav>
 <div class="account"><span id="account-label"></span><button id="account-button" class="button secondary">Sign in <span aria-hidden="true">↗</span></button></div></header>
 <main id="main">
 <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
@@ -24,5 +24,19 @@
 <section id="login-view" class="login-layout" hidden aria-labelledby="login-title"><div class="login-intro"><p class="eyebrow">YOUR SPACE, ALL IN ONE PLACE</p><h1>Your orders.<br>At a glance.</h1><p>See what you ordered, check delivery details, and keep track of recorded refunds.</p><div class="login-decoration" aria-hidden="true">RD<span> / </span>01</div></div><div class="login-card"><p class="eyebrow">WELCOME BACK</p><h2 id="login-title">Sign in to ResolveDesk</h2><p class="muted">Use the demo customer account you created.</p><form id="login-form"><label for="username">Username<input id="username" name="username" autocomplete="username" required minlength="3" maxlength="64"></label><label for="password">Password<input id="password" name="password" type="password" autocomplete="current-password" required maxlength="128"></label><p id="login-error" class="error" role="alert"></p><button class="button primary full" id="login-submit" type="submit">Sign in <span aria-hidden="true">→</span></button></form><p class="small muted">This demo keeps your sign-in in this tab’s memory. Refreshing the page requires signing in again.</p></div></section>
 <section id="orders-view" hidden aria-labelledby="orders-title"><div class="section-heading spacious"><div><p class="eyebrow">YOUR ACCOUNT</p><h1 id="orders-title">My orders</h1><p class="muted">Delivery updates and purchase details, in one place.</p></div><button id="refresh-orders" class="button secondary">Refresh orders ↻</button></div><p id="orders-status" role="status"></p><div id="order-list" class="order-list"></div><div class="pagination"><button id="previous-page" class="button secondary">← Previous</button><span id="page-label"></span><button id="next-page" class="button secondary">Next →</button></div></section>
 <section id="detail-view" hidden aria-labelledby="detail-title"><a href="#orders" class="back-link">← Back to my orders</a><div class="section-heading"><div><p class="eyebrow">ORDER DETAILS</p><h1 id="detail-title">Your order</h1></div><span id="detail-badge"></span></div><p id="detail-status" role="status"></p><button id="retry-detail" class="button secondary" hidden>Try loading this order again</button><div id="detail-content" hidden><div class="detail-layout"><div class="panel"><h2>What you ordered</h2><div id="item-list"></div><p class="small muted">Names and prices shown are from the original purchase.</p></div><aside><div class="panel delivery"><p class="eyebrow">DELIVERY</p><h2 id="delivery-status"></h2><p id="delivery-note"></p><p class="small muted" id="delivery-estimate"></p></div><div class="panel"><h2>Order summary</h2><dl class="totals"><div><dt>Original total</dt><dd id="order-total"></dd></div><div><dt>Recorded refunded amount</dt><dd id="order-refunded"></dd></div></dl><p class="small muted">Refund records in this shop are demonstrations. No money is transferred.</p></div></aside></div></div></section>
+<section id="support-view" hidden aria-labelledby="support-title">
+  <div class="section-heading spacious"><div><p class="eyebrow">A LITTLE HELP, WHEN YOU NEED IT</p><h1 id="support-title">Order support</h1><p class="muted">Check a delivery or understand your refund options.</p></div><span class="badge">Local AI assistant</span></div>
+  <div class="support-layout">
+    <aside class="panel support-guide"><p class="eyebrow">HOW CAN WE HELP?</p><h2>Start with your order.</h2><p>Include one order number in every question. Each question is checked separately; the assistant does not remember earlier messages.</p><a href="#orders" class="button secondary">Find my order number →</a><hr><p class="small">This assistant checks records and refund eligibility. It cannot submit a request, cancel an order, issue a refund or notify staff.</p><p class="small muted">Messages stay in this tab only and clear when you sign out or refresh.</p></aside>
+    <div class="panel support-chat">
+      <div class="chat-heading"><h2>Your conversation</h2><button id="clear-support" type="button" class="button secondary">Clear messages</button></div>
+      <div id="support-empty" class="chat-empty"><span class="chat-mark" aria-hidden="true">r.</span><h3>What would you like to check?</h3><p>For example: “Why is my order RD-1001 delayed?”</p></div>
+      <div id="support-messages" class="chat-messages" role="log" aria-label="Support messages" aria-live="polite" aria-relevant="additions"></div>
+      <p id="support-status" class="small muted" role="status"></p>
+      <p id="support-error" class="error" role="alert" hidden></p>
+      <form id="support-form"><label for="support-question">Your question</label><textarea id="support-question" name="question" rows="3" required maxlength="2000" placeholder="Include your order number, for example RD-1001" aria-describedby="support-help"></textarea><div class="composer-footer"><p id="support-help" class="small muted">One order per question · Up to 2,000 characters</p><button id="support-send" class="button primary" type="submit">Send question →</button></div></form>
+    </div>
+  </div>
+</section>
 </main><footer><a class="brand" href="#catalogue">ResolveDesk<span class="dot">.</span></a><p>A considered workspace. A clearer day.</p><span>Local portfolio demonstration</span></footer>
 </body></html>
