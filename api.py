@@ -25,8 +25,8 @@ class LoginRequest(BaseModel):
     password: str = Field(min_length=1, max_length=128, repr=False)
 
 
-app = FastAPI(title='ResolveDesk API', version='0.7.0',
-              description='Demo catalogue, customer-owned orders and purchase items. Refund actions are not exposed.')
+app = FastAPI(title='ResolveDesk API', version='0.8.0',
+              description='Demo catalogue, customer-owned orders and purchase items. Customers can submit proposals for staff approval; no refunds are executed by these routes.')
 bearer = HTTPBearer(auto_error=False)
 
 
@@ -247,3 +247,52 @@ def support_investigate(payload: SupportRequest, user: Annotated[dict, Depends(c
         raise HTTPException(503, 'Support data unavailable. Please try again later.') from None
     finally:
         _support_slot.release()
+
+
+class ProposalConfirmation(BaseModel):
+    model_config = ConfigDict(extra='forbid', strict=True)
+    confirmed: bool
+    amount_pence: int = Field(gt=0)
+    currency: str = Field(pattern=r'^GBP$')
+    policy_version: str = Field(min_length=1, max_length=64)
+
+
+@app.get('/api/orders/{order_id}/refund-assessment', tags=['Refund requests'])
+def customer_refund_assessment(
+    order_id: Annotated[str, Path(pattern=r'^RD-[0-9]{4}$')],
+    user: Annotated[dict, Depends(customer_user)],
+):
+    from refund_rules import assess_refund
+    try:
+        result = assess_refund(order_id, user['customer_id'])
+    except (sqlite3.Error, RuntimeError):
+        raise HTTPException(503, 'Refund assessment unavailable.') from None
+    if result['decision'] == 'order_unavailable':
+        raise HTTPException(404, 'Order not found.')
+    return result
+
+
+@app.post('/api/orders/{order_id}/refund-proposals', tags=['Refund requests'])
+def submit_customer_proposal(
+    order_id: Annotated[str, Path(pattern=r'^RD-[0-9]{4}$')],
+    payload: ProposalConfirmation,
+    user: Annotated[dict, Depends(customer_user)],
+):
+    from approval_store import create_refund_proposal
+    if not payload.confirmed:
+        raise HTTPException(422, 'Explicit confirmation is required.')
+    try:
+        result = create_refund_proposal(order_id, user['customer_id'], expected_terms={
+            'proposed_amount_pence': payload.amount_pence,
+            'currency': payload.currency, 'policy_version': payload.policy_version})
+    except (sqlite3.Error, RuntimeError):
+        raise HTTPException(503, 'Submission could not be confirmed. Retry with the same order to check for an existing pending request.') from None
+    if 'proposal' not in result:
+        if result['assessment']['decision'] == 'order_unavailable':
+            raise HTTPException(404, 'Order not found.')
+        raise HTTPException(409, 'The assessment changed or the order is no longer eligible. Check eligibility again.')
+    proposal = result['proposal']
+    return {'created': result['created'], 'reason': result['reason'],
+            'proposal': {key: proposal[key] for key in
+                ('proposal_id', 'order_id', 'amount_pence', 'currency', 'status', 'created_at')},
+            'refund_executed': False, 'order_cancelled': False}

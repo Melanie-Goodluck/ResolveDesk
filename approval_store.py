@@ -13,7 +13,8 @@ from database import DEFAULT_DB_PATH, connect_existing
 def create_refund_proposal(
     order_id: str,
     customer_id: str,
-    db_path: Path = DEFAULT_DB_PATH,
+    db_path: Path = None,
+    *, expected_terms: dict | None = None,
 ) -> dict:
     """Save an eligible proposal without executing a refund."""
     connection = connect_existing(db_path)
@@ -53,6 +54,11 @@ def create_refund_proposal(
                 "reason": "not_eligible_for_proposal",
                 "assessment": assessment,
             }
+        if expected_terms is not None and any(
+            assessment.get(key) != value for key, value in expected_terms.items()
+        ):
+            connection.rollback()
+            return {"created": False, "reason": "assessment_changed", "assessment": assessment}
         customer_id = customer_id.strip()
         order_id = assessment["order_id"]
 

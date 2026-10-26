@@ -5,7 +5,7 @@
 <meta name="description" content="ResolveDesk demo shop: browse desk essentials and view your orders.">
 <title>ResolveDesk — Your workspace, sorted.</title>
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/static/styles.css"><script src="/static/support-controller.js" defer></script><script src="/static/app.js" defer></script>
+<link rel="stylesheet" href="/static/styles.css"><script src="/static/support-controller.js" defer></script><script src="/static/refund-controller.js" defer></script><script src="/static/app.js" defer></script>
 </head>
 <body>
 <div class="demo-strip">RESOLVEDESK DEMO SHOP <span>Fictional products · No real purchases or payments</span></div>
@@ -27,7 +27,7 @@
 <section id="support-view" hidden aria-labelledby="support-title">
   <div class="section-heading spacious"><div><p class="eyebrow">A LITTLE HELP, WHEN YOU NEED IT</p><h1 id="support-title">Order support</h1><p class="muted">Check a delivery or understand your refund options.</p></div><span class="badge">Local AI assistant</span></div>
   <div class="support-layout">
-    <aside class="panel support-guide"><p class="eyebrow">HOW CAN WE HELP?</p><h2>Start with your order.</h2><p>Include one order number in every question. Each question is checked separately; the assistant does not remember earlier messages.</p><a href="#orders" class="button secondary">Find my order number →</a><hr><p class="small">This assistant checks records and refund eligibility. It cannot submit a request, cancel an order, issue a refund or notify staff.</p><p class="small muted">Messages stay in this tab only and clear when you sign out or refresh.</p></aside>
+    <aside class="panel support-guide"><p class="eyebrow">HOW CAN WE HELP?</p><h2>Start with your order.</h2><p>Include one order number in every question. Each question is checked separately; the assistant does not remember earlier messages.</p><a href="#orders" class="button secondary">Find my order number →</a><hr><p class="small">The assistant checks records and refund eligibility. To submit a request, use the separate confirmation form below. Staff approval is required; no refund is issued here.</p><p class="small muted">Messages stay in this tab only and clear when you sign out or refresh.</p></aside>
     <div class="panel support-chat">
       <div class="chat-heading"><h2>Your conversation</h2><button id="clear-support" type="button" class="button secondary">Clear messages</button></div>
       <div id="support-empty" class="chat-empty"><span class="chat-mark" aria-hidden="true">r.</span><h3>What would you like to check?</h3><p>For example: “Why is my order RD-1001 delayed?”</p></div>
@@ -38,5 +38,11 @@
     </div>
   </div>
 </section>
-</main><footer><a class="brand" href="#catalogue">ResolveDesk<span class="dot">.</span></a><p>A considered workspace. A clearer day.</p><span>Local portfolio demonstration</span></footer>
+<section id="refund-view" class="panel" hidden aria-labelledby="refund-title">
+<p class="eyebrow">YOU STAY IN CONTROL</p><h2 id="refund-title">Request cancellation and refund</h2>
+<p>Check eligibility, review the amount, then choose whether to submit a request for staff approval.</p>
+<form id="refund-check-form"><label for="refund-order">Order number</label><input id="refund-order" required maxlength="7" pattern="RD-[0-9]{4}" placeholder="RD-1005"><button id="refund-check" class="button secondary" type="submit">Check eligibility</button></form>
+<div id="refund-confirmation" hidden><h3>Review your request</h3><p id="refund-terms"></p><p>Submitting saves a request awaiting staff approval. It does not cancel the order or issue a refund.</p><button id="refund-confirm" type="button" class="button primary">Confirm and submit request</button> <button id="refund-decline" type="button" class="button secondary">Leave unsubmitted</button></div>
+<p id="refund-status" role="status"></p><p id="refund-error" class="error" role="alert"></p>
+</section></main><footer><a class="brand" href="#catalogue">ResolveDesk<span class="dot">.</span></a><p>A considered workspace. A clearer day.</p><span>Local portfolio demonstration</span></footer>
 </body></html>
