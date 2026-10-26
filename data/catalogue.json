@@ -1,0 +1,114 @@
+{
+  "products": [
+    {
+      "product_id": "PRD-001",
+      "name": "Everyday Laptop Stand",
+      "description": "Adjustable aluminium stand for laptops up to 15.6 inches.",
+      "category": "Desk accessories",
+      "currency": "GBP",
+      "price_pence": 3500
+    },
+    {
+      "product_id": "PRD-002",
+      "name": "Wireless Mouse",
+      "description": "Compact mouse with a USB receiver and adjustable sensitivity.",
+      "category": "Computer accessories",
+      "currency": "GBP",
+      "price_pence": 1500
+    },
+    {
+      "product_id": "PRD-003",
+      "name": "Desk Mat",
+      "description": "Non-slip mat with space for a keyboard and mouse.",
+      "category": "Desk accessories",
+      "currency": "GBP",
+      "price_pence": 1500
+    },
+    {
+      "product_id": "PRD-004",
+      "name": "USB-C Hub",
+      "description": "Adapter with HDMI, two USB-A ports, and an SD card reader.",
+      "category": "Computer accessories",
+      "currency": "GBP",
+      "price_pence": 4200
+    },
+    {
+      "product_id": "PRD-005",
+      "name": "Mechanical Keyboard",
+      "description": "Wired keyboard with backlit keys and a compact layout.",
+      "category": "Computer accessories",
+      "currency": "GBP",
+      "price_pence": 5900
+    },
+    {
+      "product_id": "PRD-006",
+      "name": "Desk Lamp",
+      "description": "LED desk lamp with adjustable brightness.",
+      "category": "Lighting",
+      "currency": "GBP",
+      "price_pence": 3000
+    }
+  ],
+  "orders": [
+    {
+      "order_id": "RD-1001",
+      "customer_id": "CUST-001",
+      "items": [
+        {
+          "product_id": "PRD-001",
+          "product_name": "Everyday Laptop Stand",
+          "quantity": 1,
+          "unit_price_pence": 3500
+        },
+        {
+          "product_id": "PRD-002",
+          "product_name": "Wireless Mouse",
+          "quantity": 2,
+          "unit_price_pence": 1500
+        }
+      ]
+    },
+    {
+      "order_id": "RD-1002",
+      "customer_id": "CUST-001",
+      "items": [
+        {
+          "product_id": "PRD-004",
+          "product_name": "USB-C Hub",
+          "quantity": 1,
+          "unit_price_pence": 4200
+        }
+      ]
+    },
+    {
+      "order_id": "RD-1003",
+      "customer_id": "CUST-002",
+      "items": [
+        {
+          "product_id": "PRD-005",
+          "product_name": "Mechanical Keyboard",
+          "quantity": 1,
+          "unit_price_pence": 5900
+        },
+        {
+          "product_id": "PRD-006",
+          "product_name": "Desk Lamp",
+          "quantity": 1,
+          "unit_price_pence": 3000
+        }
+      ]
+    },
+    {
+      "order_id": "RD-1004",
+      "customer_id": "CUST-001",
+      "items": [
+        {
+          "product_id": "PRD-003",
+          "product_name": "Desk Mat",
+          "quantity": 2,
+          "unit_price_pence": 1500
+        }
+      ]
+    }
+  ]
+}

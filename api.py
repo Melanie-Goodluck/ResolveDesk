@@ -21,8 +21,8 @@ class LoginRequest(BaseModel):
     password: str = Field(min_length=1, max_length=128, repr=False)
 
 
-app = FastAPI(title='ResolveDesk API', version='0.3.0',
-              description='Local demo accounts and customer-owned order lookup. Refund actions are not exposed.')
+app = FastAPI(title='ResolveDesk API', version='0.4.0',
+              description='Demo catalogue, customer-owned orders and purchase items. Refund actions are not exposed.')
 bearer = HTTPBearer(auto_error=False)
 
 
@@ -126,6 +126,60 @@ def read_customer_order(
         result = get_order(order_id, user['customer_id'])
     except (sqlite3.Error, RuntimeError):
         raise HTTPException(503, 'Order service unavailable.') from None
+    if not result['ok']:
+        raise HTTPException(404, 'Order not found.')
+    return result
+
+
+class Product(BaseModel):
+    product_id: str
+    name: str
+    description: str
+    category: str
+    currency: str
+    price_pence: int
+
+
+class ProductList(BaseModel):
+    products: list[Product]
+
+
+class OrderItem(BaseModel):
+    line_number: int
+    product_id: str
+    product_name: str
+    quantity: int
+    unit_price_pence: int
+    line_total_pence: int
+
+
+class OrderItemsResponse(BaseModel):
+    ok: bool
+    order_id: str
+    currency: str
+    items: list[OrderItem]
+    total_pence: int
+
+
+@app.get('/api/products', response_model=ProductList, tags=['Catalogue'])
+def read_products():
+    from catalogue_store import list_products
+    try:
+        return list_products()
+    except (sqlite3.Error, RuntimeError):
+        raise HTTPException(503, 'Catalogue service unavailable.') from None
+
+
+@app.get('/api/orders/{order_id}/items', response_model=OrderItemsResponse, tags=['Customer orders'])
+def read_customer_order_items(
+    order_id: Annotated[str, Path(pattern=r'^RD-[0-9]{4}$')],
+    user: Annotated[dict, Depends(customer_user)],
+):
+    from catalogue_store import get_order_items
+    try:
+        result = get_order_items(order_id, user['customer_id'])
+    except (sqlite3.Error, RuntimeError):
+        raise HTTPException(503, 'Order items unavailable.') from None
     if not result['ok']:
         raise HTTPException(404, 'Order not found.')
     return result
