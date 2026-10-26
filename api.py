@@ -1,12 +1,13 @@
-"""Local authentication foundation; no order/refund API operations yet."""
+"""Local authenticated customer order lookup and role checks."""
 import sqlite3
 from typing import Annotated
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request, Path
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field
 import auth_store
+from order_tools import get_order
 
 
 class HealthResponse(BaseModel):
@@ -20,15 +21,15 @@ class LoginRequest(BaseModel):
     password: str = Field(min_length=1, max_length=128, repr=False)
 
 
-app = FastAPI(title='ResolveDesk API', version='0.2.0',
-              description='Local demo login and role checks. No order or refund operations exposed yet.')
+app = FastAPI(title='ResolveDesk API', version='0.3.0',
+              description='Local demo accounts and customer-owned order lookup. Refund actions are not exposed.')
 bearer = HTTPBearer(auto_error=False)
 
 
 @app.middleware('http')
 async def prevent_auth_caching(request: Request, call_next):
     response = await call_next(request)
-    if request.url.path.startswith(('/api/auth/', '/api/staff/')):
+    if request.url.path.startswith(('/api/auth/', '/api/staff/', '/api/orders/')):
         response.headers['Cache-Control'] = 'no-store'
     return response
 
@@ -91,3 +92,40 @@ def logout(user: Annotated[dict, Depends(current_user)],
 @app.get('/api/staff/access-check', tags=['Staff'])
 def staff_access(user: Annotated[dict, Depends(staff_user)]):
     return {'ok': True, 'message': 'Staff access confirmed.', 'user_id': user['user_id']}
+
+
+class OrderDetails(BaseModel):
+    order_id: str
+    order_status: str
+    delivery_status: str
+    delivery_note: str
+    estimated_delivery_date: str | None
+    currency: str
+    total_pence: int
+    refunded_pence: int
+
+
+class OrderResponse(BaseModel):
+    ok: bool
+    snapshot_date: str
+    order: OrderDetails
+
+
+def customer_user(user: Annotated[dict, Depends(current_user)]):
+    if user['role'] != 'customer' or not user['customer_id']:
+        raise HTTPException(403, 'Customer access required.')
+    return user
+
+
+@app.get('/api/orders/{order_id}', response_model=OrderResponse, tags=['Customer orders'])
+def read_customer_order(
+    order_id: Annotated[str, Path(pattern=r'^RD-[0-9]{4}$')],
+    user: Annotated[dict, Depends(customer_user)],
+):
+    try:
+        result = get_order(order_id, user['customer_id'])
+    except (sqlite3.Error, RuntimeError):
+        raise HTTPException(503, 'Order service unavailable.') from None
+    if not result['ok']:
+        raise HTTPException(404, 'Order not found.')
+    return result
