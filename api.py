@@ -1,5 +1,7 @@
 """Local authenticated customer order lookup and role checks."""
 import sqlite3
+from threading import BoundedSemaphore
+from support_service import investigate_support, SupportUnavailable
 from typing import Annotated
 from fastapi import Depends, FastAPI, HTTPException, Request, Path, Query
 from fastapi.exceptions import RequestValidationError
@@ -23,7 +25,7 @@ class LoginRequest(BaseModel):
     password: str = Field(min_length=1, max_length=128, repr=False)
 
 
-app = FastAPI(title='ResolveDesk API', version='0.6.0',
+app = FastAPI(title='ResolveDesk API', version='0.7.0',
               description='Demo catalogue, customer-owned orders and purchase items. Refund actions are not exposed.')
 bearer = HTTPBearer(auto_error=False)
 
@@ -31,7 +33,7 @@ bearer = HTTPBearer(auto_error=False)
 @app.middleware('http')
 async def prevent_auth_caching(request: Request, call_next):
     response = await call_next(request)
-    if request.url.path == '/api/orders' or request.url.path.startswith(('/api/auth/', '/api/staff/', '/api/orders/')):
+    if request.url.path == '/api/orders' or request.url.path.startswith(('/api/auth/', '/api/staff/', '/api/orders/', '/api/support/')):
         response.headers['Cache-Control'] = 'no-store'
     return response
 
@@ -214,3 +216,34 @@ app.mount('/static', StaticFiles(directory=STATIC_DIR), name='static')
 @app.get('/', include_in_schema=False)
 def customer_home():
     return FileResponse(STATIC_DIR / 'index.html', headers={'Cache-Control': 'no-store'})
+
+
+class SupportRequest(BaseModel):
+    model_config = ConfigDict(extra='forbid', str_strip_whitespace=True)
+    question: str = Field(min_length=1, max_length=2000)
+
+
+class SupportResponse(BaseModel):
+    answer: str
+    outcome: str
+    tool_used: str | None
+    evidence: dict | None
+    actions_performed: list[str]
+
+
+# Single local worker: avoids overlapping CPU-heavy Ollama investigations.
+_support_slot = BoundedSemaphore(1)
+
+
+@app.post('/api/support/investigate', response_model=SupportResponse, tags=['Customer support'])
+def support_investigate(payload: SupportRequest, user: Annotated[dict, Depends(customer_user)]):
+    if not _support_slot.acquire(blocking=False):
+        raise HTTPException(503, 'Support is busy. Please try again shortly.', headers={'Retry-After': '5'})
+    try:
+        return investigate_support(payload.question, user['customer_id'])
+    except SupportUnavailable:
+        raise HTTPException(503, 'Local AI unavailable. Check that Ollama is running and qwen3:1.7b is installed.') from None
+    except (sqlite3.Error, RuntimeError):
+        raise HTTPException(503, 'Support data unavailable. Please try again later.') from None
+    finally:
+        _support_slot.release()
