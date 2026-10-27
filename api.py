@@ -25,7 +25,7 @@ class LoginRequest(BaseModel):
     password: str = Field(min_length=1, max_length=128, repr=False)
 
 
-app = FastAPI(title='ResolveDesk API', version='0.8.0',
+app = FastAPI(title='ResolveDesk API', version='0.9.0',
               description='Demo catalogue, customer-owned orders and purchase items. Customers can submit proposals for staff approval; no refunds are executed by these routes.')
 bearer = HTTPBearer(auto_error=False)
 
@@ -296,3 +296,59 @@ def submit_customer_proposal(
             'proposal': {key: proposal[key] for key in
                 ('proposal_id', 'order_id', 'amount_pence', 'currency', 'status', 'created_at')},
             'refund_executed': False, 'order_cancelled': False}
+
+
+@app.get('/staff', include_in_schema=False)
+def staff_home():
+    return FileResponse(STATIC_DIR / 'staff.html', headers={'Cache-Control': 'no-store'})
+
+
+@app.get('/api/staff/proposals', tags=['Staff review'])
+def staff_pending(user: Annotated[dict, Depends(staff_user)],
+                  limit: Annotated[int, Query(ge=1, le=100)] = 20,
+                  offset: Annotated[int, Query(ge=0)] = 0):
+    from staff_workspace import pending_page
+    try:
+        return pending_page(limit, offset)
+    except (sqlite3.Error, RuntimeError):
+        raise HTTPException(503, 'Staff review data unavailable.') from None
+
+
+@app.get('/api/staff/proposals/{proposal_id}', tags=['Staff review'])
+def staff_detail(proposal_id: Annotated[str, Path(min_length=1, max_length=64)],
+                 user: Annotated[dict, Depends(staff_user)]):
+    from staff_workspace import review_detail
+    try:
+        result = review_detail(proposal_id)
+    except (sqlite3.Error, RuntimeError):
+        raise HTTPException(503, 'Staff review data unavailable.') from None
+    if not result['ok']:
+        raise HTTPException(404, 'Request not found.')
+    return result
+
+
+class StaffDecisionRequest(BaseModel):
+    model_config = ConfigDict(extra='forbid', strict=True, str_strip_whitespace=True)
+    decision: str = Field(pattern=r'^(approved|rejected)$')
+    reason: str = Field(min_length=1, max_length=1000)
+    confirmed: bool
+
+
+@app.post('/api/staff/proposals/{proposal_id}/decision', tags=['Staff review'])
+def staff_decide(proposal_id: Annotated[str, Path(min_length=1, max_length=64)],
+                 payload: StaffDecisionRequest,
+                 user: Annotated[dict, Depends(staff_user)]):
+    from staff_decisions import decide_proposal
+    if not payload.confirmed:
+        raise HTTPException(422, 'Explicit decision confirmation is required.')
+    try:
+        result = decide_proposal(proposal_id, payload.decision, user['user_id'], payload.reason)
+    except (sqlite3.Error, RuntimeError):
+        raise HTTPException(503, 'Decision could not be confirmed. Reload the request to check its saved status before trying again.') from None
+    if not result['ok']:
+        if result['error'] == 'proposal_not_found':
+            raise HTTPException(404, 'Request not found.')
+        if result['error'] == 'already_decided':
+            raise HTTPException(409, 'A decision has already been recorded. Reload the request.')
+        raise HTTPException(409, 'Eligibility or terms changed. Reload and review the current order before deciding.')
+    return result

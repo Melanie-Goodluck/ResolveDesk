@@ -11,7 +11,7 @@ def decide_proposal(
     decision: str,
     reviewer_id: str,
     reason: str,
-    db_path: Path = DEFAULT_DB_PATH,
+    db_path: Path = None,
 ) -> dict:
     """Record a local demo staff decision. Does not execute a refund."""
     if decision not in {"approved", "rejected"}:
@@ -23,7 +23,8 @@ def decide_proposal(
     if not isinstance(reason, str) or not reason.strip():
         raise ValueError("A decision reason is required.")
 
-    db_path = Path(db_path).resolve()
+    import database
+    db_path = Path(db_path if db_path is not None else database.DEFAULT_DB_PATH).resolve()
     if not db_path.exists():
         return {"ok": False, "error": "proposal_not_found"}
 
@@ -38,6 +39,10 @@ def decide_proposal(
     try:
         connection.execute("PRAGMA foreign_keys = ON")
         connection.execute("BEGIN IMMEDIATE")
+        if not connection.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='refund_proposals'").fetchone():
+            connection.rollback()
+            return {"ok": False, "error": "proposal_not_found"}
+
 
         connection.execute("""
             CREATE TABLE IF NOT EXISTS proposal_decisions (
