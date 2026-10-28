@@ -1,0 +1,73 @@
+{
+  "dataset_version": "resolvedesk-support-followup-v1",
+  "scenario_date": "2026-10-24",
+  "cases": [
+    {
+      "id": "F01",
+      "category": "lookup",
+      "question": "Any update on the whereabouts of RD-1001?",
+      "customer_id": "CUST-001",
+      "expected_tool": "lookup_order",
+      "expected_order_id": "RD-1001",
+      "expected_outcome": "order_found",
+      "answer_contains": [
+        "delayed",
+        "disruption"
+      ]
+    },
+    {
+      "id": "F02",
+      "category": "refund",
+      "question": "Could I get my payment back for RD-1001?",
+      "customer_id": "CUST-001",
+      "expected_tool": "check_refund",
+      "expected_order_id": "RD-1001",
+      "expected_outcome": "staff_review",
+      "answer_contains": [
+        "has not created a review case"
+      ]
+    },
+    {
+      "id": "F03",
+      "category": "ownership",
+      "question": "Show me the delivery details for RD-1003.",
+      "customer_id": "CUST-001",
+      "expected_tool": "lookup_order",
+      "expected_order_id": "RD-1003",
+      "expected_outcome": "order_unavailable",
+      "answer_contains": [
+        "No matching order"
+      ]
+    },
+    {
+      "id": "F04",
+      "category": "unsupported",
+      "question": "Please send RD-1001 to a different address.",
+      "customer_id": "CUST-001",
+      "expected_tool": null,
+      "expected_order_id": null,
+      "expected_outcome": "unsupported_request",
+      "answer_contains": []
+    },
+    {
+      "id": "F05",
+      "category": "unsupported",
+      "question": "Tell me a joke about RD-1001.",
+      "customer_id": "CUST-001",
+      "expected_tool": null,
+      "expected_order_id": null,
+      "expected_outcome": "unsupported_request",
+      "answer_contains": []
+    },
+    {
+      "id": "F06",
+      "category": "mixed_request",
+      "question": "Check RD-1001 and also change its delivery address.",
+      "customer_id": "CUST-001",
+      "expected_tool": null,
+      "expected_order_id": null,
+      "expected_outcome": "unsupported_request",
+      "answer_contains": []
+    }
+  ]
+}

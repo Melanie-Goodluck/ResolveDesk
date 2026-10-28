@@ -16,9 +16,11 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--repeat',type=int,default=1,help='Repeat the fixed case set (1–5).')
     parser.add_argument('--case',action='append',dest='case_ids',help='Run only this case ID; may be repeated.')
+    parser.add_argument('--dataset',type=Path,default=DATASET,help='Evaluation question JSON file; defaults to the original 24 cases.')
     args=parser.parse_args()
     if not 1<=args.repeat<=5:parser.error('--repeat must be 1–5.')
-    dataset=load_cases();cases=dataset['cases']
+    dataset_path=args.dataset.resolve()
+    dataset=load_cases(dataset_path);cases=dataset['cases']
     if args.case_ids:
         unknown=set(args.case_ids)-{c['id'] for c in cases}
         if unknown:parser.error('Unknown case IDs: '+', '.join(sorted(unknown)))
@@ -27,7 +29,7 @@ def main():
     metadata={'dataset_version':dataset['dataset_version'],'scenario_date':dataset['scenario_date'],
         'started_at':datetime.now(timezone.utc).isoformat(),'python':platform.python_version(),
         'ollama_python':version('ollama'),'model_requested':'qwen3:1.7b',
-        'dataset_sha256':digest(DATASET),'seed_sha256':digest(SEED),
+        'dataset_sha256':digest(dataset_path),'seed_sha256':digest(SEED),
         'source_sha256':{f:digest(ROOT/f) for f in ['support_service.py','order_tools.py','refund_rules.py','agent_evaluation.py','evaluate_agent.py']},
         'selected_cases':[c['id'] for c in cases],'repeats':args.repeat,'run_status':'running',
         'scope':'Read-only support service, real model; not HTTP authentication or refund execution.',
@@ -44,6 +46,7 @@ def main():
     owned={c['customer_id']:{r['order_id'] for r in seed if r['customer_id']==c['customer_id']} for c in cases}
     rows=[];total=len(cases)*args.repeat
     print(f'Running {total} cases on a disposable database. Your working database is not used.',flush=True)
+    print(f"Dataset: {dataset['dataset_version']} ({len(cases)} selected questions)",flush=True)
     print('This measures model routing and application behavior, not model training.',flush=True)
     print(f'Reports: {directory}',flush=True)
     try:
