@@ -13,3 +13,5 @@ textarea:disabled{background:#f2f3ee;color:var(--muted)}
 @media(max-width:480px){.composer-footer{align-items:stretch;flex-direction:column}.composer-footer p{max-width:none}.chat-heading{align-items:start}.chat-message{max-width:100%}.support-chat{padding:18px}.site-header nav{gap:24px}}
 
 #refund-view{margin-top:32px}#refund-check-form{display:flex;flex-wrap:wrap;align-items:center;gap:16px}#refund-order{max-width:220px}#refund-confirmation{margin-top:24px;padding:24px;background:#eef1e6;border-radius:12px}
+
+.request-history-card>div{min-width:0}.request-history-card .small{overflow-wrap:anywhere}.request-history-card .badge{white-space:normal}

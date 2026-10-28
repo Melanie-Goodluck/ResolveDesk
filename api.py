@@ -33,7 +33,7 @@ bearer = HTTPBearer(auto_error=False)
 @app.middleware('http')
 async def prevent_auth_caching(request: Request, call_next):
     response = await call_next(request)
-    if request.url.path == '/api/orders' or request.url.path.startswith(('/api/auth/', '/api/staff/', '/api/orders/', '/api/support/')):
+    if request.url.path in ('/api/orders', '/api/refund-requests') or request.url.path.startswith(('/api/auth/', '/api/staff/', '/api/orders/', '/api/support/')):
         response.headers['Cache-Control'] = 'no-store'
     return response
 
@@ -381,3 +381,14 @@ def staff_execute(proposal_id: Annotated[str, Path(min_length=1, max_length=64)]
             raise HTTPException(404, 'Request not found.')
         raise HTTPException(409, 'Execution blocked: approval, order eligibility or confirmed terms changed. Reload the request.')
     return result
+
+
+@app.get('/api/refund-requests', tags=['Customer refund tracking'])
+def customer_request_history(user: Annotated[dict, Depends(customer_user)],
+                             limit: Annotated[int, Query(ge=1, le=100)] = 20,
+                             offset: Annotated[int, Query(ge=0)] = 0):
+    from customer_requests import list_customer_requests
+    try:
+        return list_customer_requests(user['customer_id'],limit,offset)
+    except (sqlite3.Error, RuntimeError):
+        raise HTTPException(503, 'Refund request history is unavailable. Please try again.') from None
