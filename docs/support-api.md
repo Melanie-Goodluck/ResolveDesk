@@ -27,9 +27,9 @@ The model selects lookup_order or check_refund. Python validates the tool name a
 - Extra JSON fields, including customer_id, are rejected.
 - Unknown and other customers' orders return the same unavailable response.
 - Refund eligibility does not save a proposal, cancel an order, issue a refund or notify staff.
-- No conversation memory, automatic retries or escalation cases yet.
+- No conversation memory or escalation cases yet. Invalid native tool output gets at most one structured JSON recovery attempt before any tool executes. Transport errors are not retried. See structured-routing-recovery.md.
 - One investigation at a time per Python process; overlapping requests receive HTTP 503 and Retry-After. Run one Uvicorn worker for this local demo. This is not a distributed rate limiter.
-- Model calls have a 120-second HTTP timeout, not a guarantee of cancelling work already running inside Ollama.
+- Each model call has a 120-second HTTP timeout, not an overall request deadline or a guarantee of cancelling work already running inside Ollama. Recovery can add a second model call and increase total latency. The investigation slot remains held throughout.
 - Model unavailability returns a generic 503. Database failures return a generic 503. Private responses use Cache-Control: no-store.
 - The model can still select the wrong allowed tool. This needs task evaluation; passing mocked tests does not prove real-model accuracy.
 

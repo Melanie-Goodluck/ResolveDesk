@@ -33,4 +33,4 @@ class SupportRoutingTests(unittest.TestCase):
         client.chat.return_value = NS(done_reason='stop', message=NS(tool_calls=[], content='Sorry'))
         data = investigate_support('Where is RD-1001?', 'CUST-001', model_client=client)
         self.assertEqual(data['outcome'], 'model_request_rejected')
-        client.chat.assert_called_once()
+        self.assertEqual(client.chat.call_count, 2)

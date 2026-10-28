@@ -65,7 +65,7 @@ set later to check whether improvements generalise beyond these examples.
 - Task completion: the expected outcome, executed tool, evidence order and selected
   answer checks all match, with no observed database change or reported actions.
   It measures this read-only support task, not completion of the refund workflow.
-- Model tool selection: the raw model requested exactly one expected tool with the
+- First-attempt native tool selection: the FIRST raw model response requested exactly one expected tool with the
   expected order ID and no extra arguments. Normalised case/spacing of the order ID
   is accepted. Cases labelled as requiring no tool are excluded from this denominator.
   Model failures in cases requiring a tool count as failures, not missing successes.
@@ -129,3 +129,30 @@ from my working demo." Add measured numbers only after running the real model.
 The evaluation harness is tested with fake model responses for predictable unit
 tests. Those passing tests are NOT a real-model benchmark result. Real Ollama
 accuracy must be measured on your own computer using the command above.
+
+## Structured recovery diagnostics
+
+Invalid native tool output can now trigger one additional constrained JSON routing
+attempt. No tool executes before a route passes validation. Task completion scores
+the final application outcome using the same expected answers and protections.
+
+The existing model_tool_selection_correct, requested_tools, done_reason, model_total_duration_ns
+and model_load_duration_ns columns retain the FIRST native attempt. They are not
+overwritten by a successful recovery. The tool-selection metric still excludes
+cases whose expected_tool is null (unsupported requests and input prechecks).
+
+New fields:
+- recovery_attempted: whether the service attempted a second model call.
+- routing_attempts: per-attempt mode, raw tool calls, completion reason and available
+  model timing fields. The structured attempt also records its JSON content. These
+  reports contain synthetic test data; this is not production question logging.
+- Recovery attempted: count of requests that needed the second call.
+- Recovered tasks: requests needing recovery that passed all task checks afterwards.
+- Tasks passed without recovery: successful requests with no recovery, including
+  deterministic input prechecks. Its denominator is all evaluated requests.
+
+Elapsed request time and means include both calls. Existing CSV model duration
+fields describe only the first call; consult routing_attempts for both durations.
+An unavailable model, a second invalid response, or a semantically wrong recovery
+remains a task failure. A syntactically valid JSON object is not proof of a correct
+decision. Both original and follow-up question files are unchanged.

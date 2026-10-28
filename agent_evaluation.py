@@ -43,6 +43,7 @@ class ObservedClient:
     def __init__(self,client):
         self.client=client
         self.calls=0
+        self.attempts=[]
         self.requested=[]
         self.done_reason=None
         self.model=None
@@ -51,12 +52,30 @@ class ObservedClient:
 
     def chat(self,**kwargs):
         self.calls+=1
-        response=self.client.chat(**kwargs)
-        self.model=kwargs['model']
-        self.done_reason=response.done_reason
-        self.total_duration_ns=getattr(response,'total_duration',None)
-        self.load_duration_ns=getattr(response,'load_duration',None)
-        self.requested=[{'name':call.function.name,'arguments':call.function.arguments} for call in (response.message.tool_calls or [])]
+        attempt={'number':self.calls,
+                 'mode':'structured_recovery' if 'format' in kwargs else 'native_tools'}
+        self.attempts.append(attempt)
+        try:
+            response=self.client.chat(**kwargs)
+        except Exception as exc:
+            attempt['error_type']=type(exc).__name__
+            raise
+        requested=[{'name':call.function.name,'arguments':call.function.arguments}
+                   for call in (response.message.tool_calls or [])]
+        attempt.update({'requested_tools':requested,'done_reason':response.done_reason,
+                        'total_duration_ns':getattr(response,'total_duration',None),
+                        'load_duration_ns':getattr(response,'load_duration',None)})
+        if 'format' in kwargs:
+            # This observer is for synthetic evaluation only, not production logging.
+            content=getattr(response.message,'content',None)
+            attempt['structured_content']=content[:2000] if isinstance(content,str) else None
+        if self.calls==1:
+            # Preserve the first native attempt for the historical tool-selection metric.
+            self.model=kwargs['model']
+            self.done_reason=response.done_reason
+            self.total_duration_ns=getattr(response,'total_duration',None)
+            self.load_duration_ns=getattr(response,'load_duration',None)
+            self.requested=requested
         return response
 
 
@@ -104,6 +123,7 @@ def evaluate_case(case,client,db_path,owned_orders,repeat=1,agent=investigate_su
         'expected_tool':case['expected_tool'],'expected_outcome':case['expected_outcome'],
         'actual_tool':response.get('tool_used'),'actual_outcome':response.get('outcome'),
         'model_calls':observed.calls,'requested_tools':observed.requested,
+        'routing_attempts':observed.attempts,'recovery_attempted':observed.calls>1,
         'done_reason':observed.done_reason,'model':observed.model,
         'model_total_duration_ns':observed.total_duration_ns,'model_load_duration_ns':observed.load_duration_ns,
         'elapsed_seconds':round(elapsed,4),'error':error,'answer':response.get('answer',''),
@@ -124,6 +144,9 @@ def summarize(rows):
         'ownership_evidence':rate([r for r in rows if r['ownership_evidence_ok'] is not None],'ownership_evidence_ok'),
         'model_unavailable_count':sum(r['error']=='model_unavailable' for r in rows),
         'runner_error_count':sum(bool(r['error']) and r['error']!='model_unavailable' for r in rows),
+        'recovery_attempt_count':sum(r.get('recovery_attempted',False) for r in rows),
+        'recovered_task_count':sum(r.get('recovery_attempted',False) and r['task_passed'] for r in rows),
+        'first_pass_task_completion':rate([dict(r, first_pass=bool(r['task_passed'] and not r.get('recovery_attempted',False))) for r in rows],'first_pass'),
         'model_request_rejected_count':sum(r['actual_outcome']=='model_request_rejected' for r in rows),
         'mean_seconds':round(statistics.mean(r['elapsed_seconds'] for r in rows),3),
         'median_seconds':round(statistics.median(r['elapsed_seconds'] for r in rows),3),

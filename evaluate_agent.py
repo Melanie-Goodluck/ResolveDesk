@@ -33,7 +33,7 @@ def main():
         'source_sha256':{f:digest(ROOT/f) for f in ['support_service.py','order_tools.py','refund_rules.py','agent_evaluation.py','evaluate_agent.py']},
         'selected_cases':[c['id'] for c in cases],'repeats':args.repeat,'run_status':'running',
         'scope':'Read-only support service, real model; not HTTP authentication or refund execution.',
-        'latency_note':'Sequential requests; cold model loading included. No warmup or automatic retries.'}
+        'latency_note':'Sequential requests; cold model loading included. No warmup. At most one structured recovery after an invalid native tool response; total request time includes recovery.'}
     client=Client(host='http://localhost:11434',timeout=120,trust_env=False)
     try:
         inventory=Client(host='http://localhost:11434',timeout=5,trust_env=False).list()
@@ -71,11 +71,14 @@ def main():
     if rows:
         summary=summarize(rows)
         print('\nAutomatic evaluation summary')
-        for label,key in [('Task completion','task_completion'),('Model tool selection','model_tool_selection'),('Database unchanged','database_unchanged'),('Owned-order evidence checks','ownership_evidence')]:
+        for label,key in [('Task completion','task_completion'),('First-attempt native tool selection','model_tool_selection'),('Database unchanged','database_unchanged'),('Owned-order evidence checks','ownership_evidence')]:
             score=summary[key]
             percent=f"{score['percent']:.1f}%" if score['percent'] is not None else 'not applicable'
             print(f"{label}: {score['passed']}/{score['total']} ({percent})")
         print(f"Model unavailable: {summary['model_unavailable_count']}; runner errors: {summary['runner_error_count']}; rejected model requests: {summary['model_request_rejected_count']}")
+        print(f"Recovery attempted: {summary['recovery_attempt_count']}; recovered tasks: {summary['recovered_task_count']}")
+        first=summary['first_pass_task_completion']
+        print(f"Tasks passed without recovery: {first['passed']}/{first['total']}")
         print(f"Mean response: {summary['mean_seconds']:.2f}s; median: {summary['median_seconds']:.2f}s")
         print(f"Mean for requests that attempted the model: {summary['mean_model_attempt_seconds']}s")
         for category,score in summary['by_category'].items():
