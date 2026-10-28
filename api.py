@@ -306,10 +306,11 @@ def staff_home():
 @app.get('/api/staff/proposals', tags=['Staff review'])
 def staff_pending(user: Annotated[dict, Depends(staff_user)],
                   limit: Annotated[int, Query(ge=1, le=100)] = 20,
-                  offset: Annotated[int, Query(ge=0)] = 0):
+                  offset: Annotated[int, Query(ge=0)] = 0,
+                  status: Annotated[str, Query(pattern=r"^(pending_approval|approved)$")] = "pending_approval"):
     from staff_workspace import pending_page
     try:
-        return pending_page(limit, offset)
+        return pending_page(limit, offset, status=status)
     except (sqlite3.Error, RuntimeError):
         raise HTTPException(503, 'Staff review data unavailable.') from None
 
@@ -351,4 +352,32 @@ def staff_decide(proposal_id: Annotated[str, Path(min_length=1, max_length=64)],
         if result['error'] == 'already_decided':
             raise HTTPException(409, 'A decision has already been recorded. Reload the request.')
         raise HTTPException(409, 'Eligibility or terms changed. Reload and review the current order before deciding.')
+    return result
+
+
+class StaffExecutionRequest(BaseModel):
+    model_config = ConfigDict(extra='forbid', strict=True)
+    confirmed: bool
+    order_id: str = Field(pattern=r'^RD-[0-9]{4}$')
+    amount_pence: int = Field(gt=0)
+    currency: str = Field(pattern=r'^GBP$')
+    policy_version: str = Field(min_length=1, max_length=64)
+
+
+@app.post('/api/staff/proposals/{proposal_id}/execute', tags=['Staff execution'])
+def staff_execute(proposal_id: Annotated[str, Path(min_length=1, max_length=64)],
+                  payload: StaffExecutionRequest,
+                  user: Annotated[dict, Depends(staff_user)]):
+    from refund_execution import execute_simulated_refund
+    if not payload.confirmed:
+        raise HTTPException(422, 'Explicit simulation confirmation is required.')
+    try:
+        result = execute_simulated_refund(proposal_id, user['user_id'],
+            expected_terms=payload.model_dump(exclude={'confirmed'}))
+    except (sqlite3.Error, RuntimeError):
+        raise HTTPException(503, 'Execution outcome could not be confirmed. Reload this request to check its history before trying again.') from None
+    if not result['ok']:
+        if result['error'] == 'proposal_not_found':
+            raise HTTPException(404, 'Request not found.')
+        raise HTTPException(409, 'Execution blocked: approval, order eligibility or confirmed terms changed. Reload the request.')
     return result

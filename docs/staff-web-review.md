@@ -44,7 +44,7 @@ cover browser controller logic. Neither replaces checking the browser manually.
 7. The request disappears from the pending queue. The receipt shows the reviewer,
    decision, reason and time. Click View saved decision to inspect the saved result.
 8. An approved request should show approved not executed. The order and refunded
-   amount remain unchanged. Refund execution remains a separate existing CLI step.
+   amount remain unchanged. Refund execution is a separate action; see staff-refund-execution.md for the web simulation.
 
 A rejection also leaves the pending queue and cannot be overwritten with another
 decision. Use disposable test fixtures for testing both outcomes; do not repeatedly
@@ -73,7 +73,7 @@ failure can leave the outcome uncertain.
 
 This is a local demo staff workspace, not a payment processor. No LLM is called
 for staff decisions. Existing business rules enforce approval eligibility.
-The queue lists pending requests, not a searchable archive. Immediately after a
+The queue defaults to pending requests. The Approved filter also includes completed simulations. Immediately after a
 decision, View saved decision opens its record; the existing workflow_history.py
 utility remains available for older history.
 

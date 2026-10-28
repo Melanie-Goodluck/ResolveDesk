@@ -6,15 +6,17 @@ from order_tools import get_order
 from refund_rules import assess_refund
 
 
-def pending_page(limit=20, offset=0, db_path=None):
+def pending_page(limit=20, offset=0, db_path=None, status="pending_approval"):
+    if status not in ("pending_approval", "approved"):
+        raise ValueError("Unsupported queue status.")
     with closing(connect_existing(db_path, readonly=True)) as conn:
         conn.execute('BEGIN')
         if not conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='refund_proposals'").fetchone():
             return {'proposals': [], 'total': 0, 'has_more': False}
-        total=conn.execute("SELECT COUNT(*) FROM refund_proposals WHERE status='pending_approval'").fetchone()[0]
+        total=conn.execute("SELECT COUNT(*) FROM refund_proposals WHERE status=?", (status,)).fetchone()[0]
         rows=conn.execute("""SELECT proposal_id,order_id,customer_id,amount_pence,currency,policy_version,status,created_at
-            FROM refund_proposals WHERE status='pending_approval'
-            ORDER BY created_at,proposal_id LIMIT ? OFFSET ?""",(limit,offset)).fetchall()
+            FROM refund_proposals WHERE status=?
+            ORDER BY created_at,proposal_id LIMIT ? OFFSET ?""",(status,limit,offset)).fetchall()
         return {'proposals':[dict(r) for r in rows], 'total':total, 'has_more':offset+len(rows)<total}
 
 

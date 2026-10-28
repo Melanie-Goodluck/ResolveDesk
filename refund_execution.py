@@ -9,11 +9,11 @@ from database import connect_existing
 from refund_rules import assess_refund
 
 
-def execute_simulated_refund(proposal_id: str, executor_id: str, db_path=None) -> dict:
+def execute_simulated_refund(proposal_id: str, executor_id: str, db_path=None, *, expected_terms=None) -> dict:
     """Execute an approved full refund once in the local demo database.
 
-    executor_id is a developer-supplied audit label, not authentication.
-    This function must not be exposed as an agent tool or public endpoint.
+    CLI executor_id is a demo audit label. Authenticated staff routes must supply
+    the session user ID. Never expose this function as an agent tool.
     """
     if not isinstance(proposal_id, str) or not proposal_id.strip():
         raise ValueError('A proposal ID is required.')
@@ -32,6 +32,12 @@ def execute_simulated_refund(proposal_id: str, executor_id: str, db_path=None) -
             if proposal is None:
                 conn.rollback()
                 return {'ok': False, 'error': 'proposal_not_found'}
+            if expected_terms is not None and any(
+                expected_terms.get(k) != proposal[k]
+                for k in ('order_id', 'amount_pence', 'currency', 'policy_version')
+            ):
+                conn.rollback()
+                return {'ok': False, 'error': 'terms_changed'}
             if proposal['status'] != 'approved':
                 conn.rollback()
                 return {'ok': False, 'error': 'not_approved'}
