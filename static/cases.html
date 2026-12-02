@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Support cases · ResolveDesk</title><link rel="icon" href="/static/favicon.svg"><link rel="stylesheet" href="/static/styles.css"><link rel="stylesheet" href="/static/cases.css"><script defer src="/static/case-controller.js"></script><script defer src="/static/cases.js"></script></head>
+<body><header class="case-header"><a href="/">ResolveDesk</a><nav><a href="/#support">Customer support</a> · <a href="/staff">Refund workspace</a></nav><button id="signout" hidden>Sign out</button></header>
+<main class="case-main"><h1>Support cases</h1><p>Ask staff to assess an order that requires human review. A case does not cancel an order or issue a refund.</p>
+<p id="notice" role="status" aria-live="polite"></p>
+<form id="login" class="case-card"><h2>Sign in to your cases</h2><p>This page uses a separate session. Use your existing customer or staff account.</p><label>Username<input name="username" autocomplete="username" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><button>Sign in</button></form>
+<section id="workspace" hidden><p id="identity"></p>
+<form id="submission" class="case-card" hidden><h2>Request staff assessment</h2><label>Order number<input name="order_id" placeholder="RD-1001" pattern="RD-[0-9]{4}" required></label><label>What should staff review?<textarea name="message" rows="4" maxlength="2000" required></textarea></label><label class="case-check"><input name="confirmed" type="checkbox" required> Submit this message to the staff queue. No refund is approved by submitting.</label><button>Submit case</button><p>One open case per order. If one already exists, we show it; this message will not replace its original message. Staff replies appear here. No email notification is sent.</p></form>
+<div class="case-toolbar"><h2 id="list-title">My cases</h2><label id="filter-wrap" hidden>Status<select id="filter"><option value="open">Open</option><option value="resolved">Resolved</option></select></label><button id="refresh">Refresh cases</button></div>
+<div id="case-list"></div><div class="case-toolbar"><button id="previous">Previous</button><span id="page"></span><button id="next">Next</button></div>
+</section></main></body></html>

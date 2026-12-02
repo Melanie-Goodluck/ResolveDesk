@@ -1,0 +1,33 @@
+# ResolveDesk remaining work
+
+The core local demonstration is implemented: account roles, owned orders and catalogue, read-only AI support, confirmed refund proposals, staff decisions, simulated execution, customer tracking, evaluation tooling and GitHub Actions.
+
+## Current milestone — staff assessment handoff
+
+- [x] Customer-confirmed cases for orders requiring staff review.
+- [x] Staff queue and immutable customer-visible replies.
+- [x] Customer-owned case tracking and duplicate prevention.
+- [x] Automated backend and session-controller checks.
+- [ ] Local customer → staff → customer browser walkthrough.
+- [ ] Commit, push and verify GitHub Actions for this milestone.
+
+## Next — full application redesign
+
+Do this before final screenshots and README presentation. Review a visual direction before applying it throughout the app.
+
+- [ ] Agree typography, colours, spacing, navigation and reusable components.
+- [ ] Redesign sign-in and account entry. Public sign-up is not currently implemented; adding registration would be a separate functional decision.
+- [ ] Redesign catalogue, product presentation, orders and order details.
+- [ ] Redesign support conversation, refund submission, request tracking and assessment cases.
+- [ ] Redesign staff review, decisions and simulation history.
+- [ ] Check mobile layouts, keyboard navigation, focus states, labels, contrast, and loading/empty/error states.
+- [ ] Recheck the complete customer and staff workflows after redesign.
+
+## Final packaging
+
+- [ ] Reproducible setup and clean-install verification, including the planned Docker option.
+- [ ] README explaining architecture, setup, screenshots, evaluation results and known limits.
+- [ ] Demo walkthrough and project explanation guide.
+- [ ] Optional hosting assessment within the zero-cost requirement; local model hosting must be evaluated separately.
+
+This is a local demonstration with simulated refunds. Passing tests does not mean every possible commerce feature or production requirement is implemented. Preserve the evaluation failures and development history when describing model performance.

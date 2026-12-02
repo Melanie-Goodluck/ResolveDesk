@@ -392,3 +392,71 @@ def customer_request_history(user: Annotated[dict, Depends(customer_user)],
         return list_customer_requests(user['customer_id'],limit,offset)
     except (sqlite3.Error, RuntimeError):
         raise HTTPException(503, 'Refund request history is unavailable. Please try again.') from None
+
+# Human assessment is a separate workflow from refund approval and execution.
+from uuid import UUID
+from support_cases import create_case, list_cases, resolve_case, CaseError
+
+
+class CaseSubmission(BaseModel):
+    model_config = ConfigDict(extra='forbid', strict=True, str_strip_whitespace=True)
+    order_id: str = Field(pattern=r'^RD-\d{4}$')
+    message: str = Field(min_length=1, max_length=2000)
+    request_id: str = Field(min_length=36, max_length=36)
+    confirmed: bool
+
+
+class CaseResolution(BaseModel):
+    model_config = ConfigDict(extra='forbid', strict=True, str_strip_whitespace=True)
+    reply: str = Field(min_length=1, max_length=2000)
+    confirmed: bool
+
+
+def case_call(function, *args, **kwargs):
+    try:
+        return function(*args, **kwargs)
+    except CaseError as exc:
+        messages = {
+            'order_unavailable': (404, 'No matching order was found for this customer.'),
+            'case_not_found': (404, 'Support case not found.'),
+            'assessment_not_required': (409, 'This order does not currently require staff assessment. Check its refund eligibility.'),
+            'request_id_conflict': (409, 'This submission identifier was already used. Start a new submission.'),
+            'already_resolved': (409, 'This case has already been resolved. Refresh the list.'),
+        }
+        status, message = messages.get(exc.code, (422, 'Invalid support case request.'))
+        raise HTTPException(status, message) from None
+    except (sqlite3.Error, RuntimeError):
+        raise HTTPException(503, 'Support cases are temporarily unavailable.') from None
+
+
+@app.get('/cases', include_in_schema=False)
+def cases_page():
+    return FileResponse(FilePath(__file__).parent / 'static' / 'cases.html', headers={'Cache-Control':'no-store'})
+
+
+@app.get('/api/support/cases')
+def customer_cases(user=Depends(customer_user), limit: int=Query(20,ge=1,le=100), offset: int=Query(0,ge=0)):
+    return case_call(list_cases,user['customer_id'],limit=limit,offset=offset)
+
+
+@app.post('/api/support/cases')
+def submit_case(body: CaseSubmission, user=Depends(customer_user)):
+    if not body.confirmed:
+        raise HTTPException(422,'Please confirm submission to staff.')
+    try:
+        UUID(body.request_id)
+    except ValueError:
+        raise HTTPException(422,'Invalid submission identifier.') from None
+    return case_call(create_case,body.order_id,user['customer_id'],body.message,body.request_id)
+
+
+@app.get('/api/staff/cases')
+def staff_cases(user=Depends(staff_user), status: str=Query('open',pattern='^(open|resolved)$'), limit: int=Query(20,ge=1,le=100), offset: int=Query(0,ge=0)):
+    return case_call(list_cases,staff=True,status=status,limit=limit,offset=offset)
+
+
+@app.post('/api/staff/cases/{case_id}/resolve')
+def staff_resolve_case(case_id: str, body: CaseResolution, user=Depends(staff_user)):
+    if not body.confirmed:
+        raise HTTPException(422,'Please confirm this customer-visible reply.')
+    return case_call(resolve_case,case_id,user['user_id'],body.reply)
