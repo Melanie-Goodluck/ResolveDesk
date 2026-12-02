@@ -16,7 +16,7 @@ class CustomerWebTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(r.headers['cache-control'],'no-store')
 
     async def test_local_styles_script_and_product_assets_load(self):
-        for path in ['/static/styles.css','/static/app.js','/static/support-controller.js','/static/refund-controller.js','/static/request-history-controller.js','/static/favicon.svg']+[f'/static/products/PRD-{i:03}.svg' for i in range(1,7)]:
+        for path in ['/static/auth-session.js','/static/shell.js','/static/styles.css','/static/app.js','/static/support-controller.js','/static/refund-controller.js','/static/request-history-controller.js','/static/favicon.svg']+[f'/static/products/PRD-{i:03}.svg' for i in range(1,7)]:
             with self.subTest(path=path):
                 self.assertEqual((await self.request(path)).status_code,200)
 

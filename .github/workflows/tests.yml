@@ -55,4 +55,4 @@ jobs:
           package-manager-cache: false
 
       - name: Run JavaScript tests
-        run: node --test tests/support_controller.test.cjs tests/refund_controller.test.cjs tests/staff_controller.test.cjs tests/request_history_controller.test.cjs tests/case_controller.test.cjs
+        run: node --test tests/support_controller.test.cjs tests/refund_controller.test.cjs tests/staff_controller.test.cjs tests/request_history_controller.test.cjs tests/case_controller.test.cjs tests/auth_session.test.cjs

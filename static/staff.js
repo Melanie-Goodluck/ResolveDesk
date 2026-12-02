@@ -4,7 +4,7 @@ const state={token:null,user:null,expiry:null,version:0,offset:0,more:false,list
 const money=(p,c='GBP')=>new Intl.NumberFormat('en-GB',{style:'currency',currency:c}).format(p/100);
 const el=(tag,text,cls)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;return node;};
 function notice(text){$('staff-notice').textContent=text;$('staff-notice').hidden=!text;}
-function clearSession(){state.version++;state.listVersion++;state.token=state.user=null;clearTimeout(state.expiry);controller.reset();$('staff-list').replaceChildren();$('staff-count').textContent='';$('staff-account').textContent='';$('staff-signout').hidden=true;$('staff-workspace').hidden=true;$('staff-login').hidden=false;}
+function clearSession(){ResolveDeskAuth.clear();state.version++;state.listVersion++;state.token=state.user=null;clearTimeout(state.expiry);controller.reset();$('staff-list').replaceChildren();$('staff-count').textContent='';$('staff-account').textContent='';$('staff-signout').hidden=true;$('staff-workspace').hidden=true;$('staff-login').hidden=false;}
 async function api(path,{method='GET',body,privateRequest=true}={}){
  const token=state.token,headers={Accept:'application/json'};
  if(privateRequest){if(!token)throw Error('Sign in required.');headers.Authorization='Bearer '+token;}
@@ -61,8 +61,8 @@ const controller=ResolveDeskStaff.createStaffController({
 $('staff-login-form').addEventListener('submit',async event=>{event.preventDefault();$('staff-login-button').disabled=true;$('staff-login-error').textContent='';
  try{const data=await api('/api/auth/login',{method:'POST',privateRequest:false,body:{username:$('staff-username').value.trim(),password:$('staff-password').value}});
   state.token=data.access_token;state.user=data.user;
-  if(data.user.role!=='staff'){try{await api('/api/auth/logout',{method:'POST'});}finally{clearSession();}throw Error('This workspace requires a staff account. Use the customer shop for customer accounts.');}
-  state.version++;state.offset=0;state.expiry=setTimeout(()=>{clearSession();notice('Your session expired. Please sign in again.');},data.expires_in*1000);$('staff-account').textContent=data.user.username;$('staff-signout').hidden=false;$('staff-login').hidden=true;$('staff-workspace').hidden=false;notice('');await loadQueue();
+  if(data.user.role!=='staff'){ResolveDeskAuth.save(data);location.replace('/#orders');return;}
+  ResolveDeskAuth.save(data);state.version++;state.offset=0;state.expiry=setTimeout(()=>{clearSession();notice('Your session expired. Please sign in again.');},data.expires_in*1000);$('staff-account').textContent=data.user.username;$('staff-signout').hidden=false;$('staff-login').hidden=true;$('staff-workspace').hidden=false;notice('');await loadQueue();
  }catch(e){$('staff-login-error').textContent=e.message;}finally{$('staff-password').value='';$('staff-login-button').disabled=false;}});
 $('staff-signout').addEventListener('click',async()=>{$('staff-signout').disabled=true;try{await api('/api/auth/logout',{method:'POST'});clearSession();notice('Signed out.');}catch(e){notice(e.message);}finally{$('staff-signout').disabled=false;}});
 $('staff-decision-form').addEventListener('submit',e=>{e.preventDefault();controller.review($('staff-decision').value,$('staff-reason').value);});
@@ -72,3 +72,6 @@ $('staff-prev').addEventListener('click',()=>{if(controller.isBusy())return;stat
 
 $('staff-execute-review').addEventListener('click',()=>controller.reviewExecution());
 $('staff-queue').addEventListener('change',()=>{controller.reset();state.offset=0;loadQueue();});
+
+$('staff-login-button').disabled=true;
+(async()=>{try{const data=await ResolveDeskAuth.restore();if(!data)return;if(data.user.role!=='staff'){location.replace('/#orders');return;}state.token=data.access_token;state.user=data.user;state.expiry=setTimeout(()=>{clearSession();notice('Your session expired. Please sign in again.');},data.expires_in*1000);$('staff-account').textContent=data.user.username;$('staff-signout').hidden=false;$('staff-login').hidden=true;$('staff-workspace').hidden=false;await loadQueue();}catch(e){notice(e.message);}finally{$('staff-login-button').disabled=false;}})();

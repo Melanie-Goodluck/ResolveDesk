@@ -8,18 +8,18 @@ The core local demonstration is implemented: account roles, owned orders and cat
 - [x] Staff queue and immutable customer-visible replies.
 - [x] Customer-owned case tracking and duplicate prevention.
 - [x] Automated backend and session-controller checks.
-- [ ] Local customer → staff → customer browser walkthrough.
-- [ ] Commit, push and verify GitHub Actions for this milestone.
+- [x] Local customer → staff → customer browser walkthrough (before redesign).
+- [x] Commit, push and verify GitHub Actions for this milestone (1a7f382).
 
 ## Next — full application redesign
 
 Do this before final screenshots and README presentation. Review a visual direction before applying it throughout the app.
 
-- [ ] Agree typography, colours, spacing, navigation and reusable components.
-- [ ] Redesign sign-in and account entry. Public sign-up is not currently implemented; adding registration would be a separate functional decision.
-- [ ] Redesign catalogue, product presentation, orders and order details.
-- [ ] Redesign support conversation, refund submission, request tracking and assessment cases.
-- [ ] Redesign staff review, decisions and simulation history.
+- [x] Agree typography, colours, spacing, navigation and reusable components.
+- [x] Redesign sign-in and account entry. Public sign-up is not currently implemented; adding registration would be a separate functional decision.
+- [x] Redesign catalogue, product presentation, orders and order details.
+- [x] Redesign support conversation, refund submission, request tracking and assessment cases.
+- [x] Redesign staff review, decisions and simulation history.
 - [ ] Check mobile layouts, keyboard navigation, focus states, labels, contrast, and loading/empty/error states.
 - [ ] Recheck the complete customer and staff workflows after redesign.
 
