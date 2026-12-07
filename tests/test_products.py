@@ -216,9 +216,10 @@ class ProductAPITests(unittest.IsolatedAsyncioTestCase):
                 response=await self.get('/api/products/'+product_id)
                 self.assertEqual(response.status_code,200)
                 self.assertTrue(response.json()['details']['features'])
-                image=await self.get('/static/products/'+product_id+'.svg')
+                image=await self.get('/static/products/'+product_id+'-ai.png')
                 self.assertEqual(image.status_code,200)
-                self.assertIn('<svg',image.text)
+                self.assertEqual(image.headers['content-type'],'image/png')
+                self.assertTrue(image.content.startswith(b'\x89PNG\r\n\x1a\n'))
 
     async def test_detail_unavailable_does_not_expose_database_errors(self):
         with patch('catalogue_store.get_product',side_effect=sqlite3.OperationalError('private database path')):

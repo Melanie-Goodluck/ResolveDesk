@@ -29,7 +29,7 @@ Do this before final screenshots and README presentation. Review a visual direct
 - [x] Public product detail pages with features, information and current prices.
 - [x] Expand from six to twelve demo products while preserving order history.
 - [x] Check migration, API, images and desktop browsing.
-- [ ] Review a consistent product photography direction and image sources.
+- [x] Review a consistent AI-generated product image direction; add twelve local assets and explain why fictional products use generated imagery.
 - [ ] Consider cart and simulated checkout as a separate scope decision.
 
 ## Final packaging
