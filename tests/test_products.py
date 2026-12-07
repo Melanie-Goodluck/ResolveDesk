@@ -34,10 +34,24 @@ class ProductMigrationTests(unittest.TestCase):
 
     def test_first_import_and_repeat(self):
         first=migrate_products(self.db,backup=False)
-        self.assertEqual((first['inserted_products'],first['inserted_order_items']),(6,6))
+        self.assertEqual((first['inserted_products'],first['inserted_order_items']),(12,6))
         second=migrate_products(self.db,backup=False)
         self.assertEqual((second['inserted_products'],second['inserted_order_items']),(0,0))
         self.assertEqual(second['total_order_items'],6)
+
+    def test_upgrade_six_to_twelve_preserves_orders_and_prices(self):
+        migrate_products(self.db,backup=False)
+        self.query("DELETE FROM products WHERE product_id > 'PRD-006'")
+        self.query("UPDATE products SET price_pence=9999 WHERE product_id='PRD-001'")
+        self.query("UPDATE orders SET order_status='cancelled',refunded_pence=4200 WHERE order_id='RD-1002'")
+        orders=self.query('SELECT * FROM orders')
+        items=self.query('SELECT * FROM order_items')
+        result=migrate_products(self.db,backup=False)
+        self.assertEqual(result['inserted_products'],6)
+        self.assertEqual(result['inserted_order_items'],0)
+        self.assertEqual(self.query('SELECT * FROM orders'),orders)
+        self.assertEqual(self.query('SELECT * FROM order_items'),items)
+        self.assertEqual(list_products(self.db)['products'][0]['price_pence'],9999)
 
     def test_items_match_all_order_totals(self):
         migrate_products(self.db,backup=False)
@@ -149,7 +163,7 @@ class ProductAPITests(unittest.IsolatedAsyncioTestCase):
     async def test_catalogue_public_and_excludes_customer_data(self):
         r=await self.get('/api/products')
         self.assertEqual(r.status_code,200)
-        self.assertEqual(len(r.json()['products']),6)
+        self.assertEqual(len(r.json()['products']),12)
         self.assertNotIn('customer_id',r.text)
         self.assertNotIn('RD-1001',r.text)
 
@@ -179,3 +193,35 @@ class ProductAPITests(unittest.IsolatedAsyncioTestCase):
         r=await self.get('/api/orders/RD-1001/items','CUST-001')
         self.assertEqual(r.status_code,503)
         self.assertEqual(r.json(),{'detail':'Order items unavailable.'})
+
+    async def test_public_product_detail_and_unknown(self):
+        response=await self.get('/api/products/PRD-007')
+        self.assertEqual(response.status_code,200)
+        self.assertEqual(response.json()['product']['name'],'Monitor Riser')
+        self.assertTrue(response.json()['details']['features'])
+        self.assertNotIn('customer_id',response.text)
+        self.assertEqual((await self.get('/api/products/PRD-999')).status_code,404)
+        self.assertEqual((await self.get('/api/products/invalid')).status_code,422)
+
+    async def test_detail_reads_current_price(self):
+        with closing(connect_existing(self.db)) as conn:
+            with conn: conn.execute("UPDATE products SET price_pence=4500 WHERE product_id='PRD-001'")
+        response=await self.get('/api/products/PRD-001')
+        self.assertEqual(response.json()['product']['price_pence'],4500)
+
+    async def test_all_products_have_editorial_details_and_images(self):
+        for product in list_products(self.db)['products']:
+            product_id=product['product_id']
+            with self.subTest(product_id=product_id):
+                response=await self.get('/api/products/'+product_id)
+                self.assertEqual(response.status_code,200)
+                self.assertTrue(response.json()['details']['features'])
+                image=await self.get('/static/products/'+product_id+'.svg')
+                self.assertEqual(image.status_code,200)
+                self.assertIn('<svg',image.text)
+
+    async def test_detail_unavailable_does_not_expose_database_errors(self):
+        with patch('catalogue_store.get_product',side_effect=sqlite3.OperationalError('private database path')):
+            response=await self.get('/api/products/PRD-001')
+        self.assertEqual(response.status_code,503)
+        self.assertEqual(response.json(),{'detail':'Catalogue service unavailable.'})

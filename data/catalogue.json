@@ -47,6 +47,54 @@
       "category": "Lighting",
       "currency": "GBP",
       "price_pence": 3000
+    },
+    {
+      "product_id": "PRD-007",
+      "name": "Monitor Riser",
+      "description": "A desktop shelf with space underneath for a compact keyboard.",
+      "category": "Desk accessories",
+      "currency": "GBP",
+      "price_pence": 2800
+    },
+    {
+      "product_id": "PRD-008",
+      "name": "Cable Organiser Set",
+      "description": "Six reusable silicone clips for keeping charging cables within reach.",
+      "category": "Desk accessories",
+      "currency": "GBP",
+      "price_pence": 900
+    },
+    {
+      "product_id": "PRD-009",
+      "name": "Notebook and Pen Set",
+      "description": "An A5 ruled notebook with an elastic closure and a matching ballpoint pen.",
+      "category": "Stationery",
+      "currency": "GBP",
+      "price_pence": 1200
+    },
+    {
+      "product_id": "PRD-010",
+      "name": "Laptop Sleeve",
+      "description": "A padded zip sleeve designed for laptops up to 14 inches.",
+      "category": "Computer accessories",
+      "currency": "GBP",
+      "price_pence": 2200
+    },
+    {
+      "product_id": "PRD-011",
+      "name": "Desk Organiser",
+      "description": "A three-compartment organiser for pens, notes and small desk essentials.",
+      "category": "Desk accessories",
+      "currency": "GBP",
+      "price_pence": 1800
+    },
+    {
+      "product_id": "PRD-012",
+      "name": "Insulated Travel Mug",
+      "description": "A 350 ml stainless-steel mug with a removable lid for desk-side drinks.",
+      "category": "Everyday carry",
+      "currency": "GBP",
+      "price_pence": 2000
     }
   ],
   "orders": [

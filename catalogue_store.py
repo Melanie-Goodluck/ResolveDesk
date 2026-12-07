@@ -26,3 +26,15 @@ def get_order_items(order_id,customer_id,db_path=None):
         if total != owned['order']['total_pence']:
             raise RuntimeError('Order item totals do not match.')
         return {'order_id':oid,'currency':owned['order']['currency'],'items':items,'total_pence':total,'ok':True}
+
+
+def get_product(product_id, db_path=None):
+    """Current database price/name plus local editorial demo content."""
+    import json
+    from pathlib import Path
+    with closing(connect_existing(db_path, readonly=True)) as conn:
+        row = conn.execute('SELECT product_id,name,description,category,currency,price_pence FROM products WHERE product_id=?', (product_id,)).fetchone()
+    if row is None:
+        return None
+    details = json.loads((Path(__file__).resolve().parent / 'data/product_details.json').read_text(encoding='utf-8'))
+    return {'product': dict(row), 'details': details.get(product_id, {'overview': row['description'], 'features': [], 'specifications': {}})}

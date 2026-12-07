@@ -23,6 +23,15 @@ Do this before final screenshots and README presentation. Review a visual direct
 - [ ] Check mobile layouts, keyboard navigation, focus states, labels, contrast, and loading/empty/error states.
 - [ ] Recheck the complete customer and staff workflows after redesign.
 
+## Product browsing
+
+- [x] Clickable product images, names and detail links.
+- [x] Public product detail pages with features, information and current prices.
+- [x] Expand from six to twelve demo products while preserving order history.
+- [x] Check migration, API, images and desktop browsing.
+- [ ] Review a consistent product photography direction and image sources.
+- [ ] Consider cart and simulated checkout as a separate scope decision.
+
 ## Final packaging
 
 - [ ] Reproducible setup and clean-install verification, including the planned Docker option.

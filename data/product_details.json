@@ -1,0 +1,158 @@
+{
+  "PRD-001": {
+    "overview": "Adjustable aluminium stand for laptops up to 15.6 inches. Part of our fictional desk essentials collection, designed to demonstrate product browsing and order support.",
+    "features": [
+      "Adjustable viewing position",
+      "Aluminium construction",
+      "Designed for laptops up to 15.6 inches"
+    ],
+    "specifications": {
+      "Product type": "Desk accessories",
+      "Collection": "ResolveDesk essentials",
+      "Catalogue type": "Fictional demonstration product"
+    }
+  },
+  "PRD-002": {
+    "overview": "Compact mouse with a USB receiver and adjustable sensitivity. Part of our fictional desk essentials collection, designed to demonstrate product browsing and order support.",
+    "features": [
+      "USB receiver connection",
+      "Adjustable pointer sensitivity",
+      "Compact shape"
+    ],
+    "specifications": {
+      "Product type": "Computer accessories",
+      "Collection": "ResolveDesk essentials",
+      "Catalogue type": "Fictional demonstration product"
+    }
+  },
+  "PRD-003": {
+    "overview": "Non-slip mat with space for a keyboard and mouse. Part of our fictional desk essentials collection, designed to demonstrate product browsing and order support.",
+    "features": [
+      "Non-slip base",
+      "Space for a keyboard and mouse",
+      "Soft desk surface"
+    ],
+    "specifications": {
+      "Product type": "Desk accessories",
+      "Collection": "ResolveDesk essentials",
+      "Catalogue type": "Fictional demonstration product"
+    }
+  },
+  "PRD-004": {
+    "overview": "Adapter with HDMI, two USB-A ports, and an SD card reader. Part of our fictional desk essentials collection, designed to demonstrate product browsing and order support.",
+    "features": [
+      "HDMI output",
+      "Two USB-A ports",
+      "SD card reader"
+    ],
+    "specifications": {
+      "Product type": "Computer accessories",
+      "Collection": "ResolveDesk essentials",
+      "Catalogue type": "Fictional demonstration product"
+    }
+  },
+  "PRD-005": {
+    "overview": "Wired keyboard with backlit keys and a compact layout. Part of our fictional desk essentials collection, designed to demonstrate product browsing and order support.",
+    "features": [
+      "Wired connection",
+      "Backlit keys",
+      "Compact layout"
+    ],
+    "specifications": {
+      "Product type": "Computer accessories",
+      "Collection": "ResolveDesk essentials",
+      "Catalogue type": "Fictional demonstration product"
+    }
+  },
+  "PRD-006": {
+    "overview": "LED desk lamp with adjustable brightness. Part of our fictional desk essentials collection, designed to demonstrate product browsing and order support.",
+    "features": [
+      "LED light source",
+      "Adjustable brightness",
+      "Desk-mounted footprint"
+    ],
+    "specifications": {
+      "Product type": "Lighting",
+      "Collection": "ResolveDesk essentials",
+      "Catalogue type": "Fictional demonstration product"
+    }
+  },
+  "PRD-007": {
+    "overview": "A desktop shelf with space underneath for a compact keyboard. Part of our fictional desk essentials collection, designed to demonstrate product browsing and order support.",
+    "features": [
+      "Raised monitor shelf",
+      "Storage space underneath",
+      "Freestanding desktop design"
+    ],
+    "specifications": {
+      "Product type": "Desk accessories",
+      "Collection": "ResolveDesk essentials",
+      "Catalogue type": "Fictional demonstration product"
+    }
+  },
+  "PRD-008": {
+    "overview": "Six reusable silicone clips for keeping charging cables within reach. Part of our fictional desk essentials collection, designed to demonstrate product browsing and order support.",
+    "features": [
+      "Set of six clips",
+      "Reusable silicone construction",
+      "Keeps loose cables organised"
+    ],
+    "specifications": {
+      "Product type": "Desk accessories",
+      "Collection": "ResolveDesk essentials",
+      "Catalogue type": "Fictional demonstration product"
+    }
+  },
+  "PRD-009": {
+    "overview": "An A5 ruled notebook with an elastic closure and a matching ballpoint pen. Part of our fictional desk essentials collection, designed to demonstrate product browsing and order support.",
+    "features": [
+      "A5 ruled pages",
+      "Elastic notebook closure",
+      "Matching ballpoint pen included"
+    ],
+    "specifications": {
+      "Product type": "Stationery",
+      "Collection": "ResolveDesk essentials",
+      "Catalogue type": "Fictional demonstration product"
+    }
+  },
+  "PRD-010": {
+    "overview": "A padded zip sleeve designed for laptops up to 14 inches. Part of our fictional desk essentials collection, designed to demonstrate product browsing and order support.",
+    "features": [
+      "Padded construction",
+      "Zip closure",
+      "Designed for laptops up to 14 inches"
+    ],
+    "specifications": {
+      "Product type": "Computer accessories",
+      "Collection": "ResolveDesk essentials",
+      "Catalogue type": "Fictional demonstration product"
+    }
+  },
+  "PRD-011": {
+    "overview": "A three-compartment organiser for pens, notes and small desk essentials. Part of our fictional desk essentials collection, designed to demonstrate product browsing and order support.",
+    "features": [
+      "Three storage compartments",
+      "Space for pens and notes",
+      "Freestanding desktop design"
+    ],
+    "specifications": {
+      "Product type": "Desk accessories",
+      "Collection": "ResolveDesk essentials",
+      "Catalogue type": "Fictional demonstration product"
+    }
+  },
+  "PRD-012": {
+    "overview": "A 350 ml stainless-steel mug with a removable lid for desk-side drinks. Part of our fictional desk essentials collection, designed to demonstrate product browsing and order support.",
+    "features": [
+      "350 ml capacity",
+      "Stainless-steel body",
+      "Removable lid"
+    ],
+    "specifications": {
+      "Product type": "Everyday carry",
+      "Collection": "ResolveDesk essentials",
+      "Catalogue type": "Fictional demonstration product"
+    }
+  }
+}

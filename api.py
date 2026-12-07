@@ -460,3 +460,15 @@ def staff_resolve_case(case_id: str, body: CaseResolution, user=Depends(staff_us
     if not body.confirmed:
         raise HTTPException(422,'Please confirm this customer-visible reply.')
     return case_call(resolve_case,case_id,user['user_id'],body.reply)
+
+
+@app.get('/api/products/{product_id}', tags=['Catalogue'])
+def read_product(product_id: Annotated[str, Path(pattern=r'^PRD-[0-9]{3}$')]):
+    from catalogue_store import get_product
+    try:
+        result = get_product(product_id)
+    except (sqlite3.Error, RuntimeError, OSError, ValueError):
+        raise HTTPException(503, 'Catalogue service unavailable.') from None
+    if result is None:
+        raise HTTPException(404, 'Product not found.')
+    return result
