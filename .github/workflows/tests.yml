@@ -48,6 +48,9 @@ jobs:
       - name: Run Python tests
         run: python -m unittest discover -s tests -v
 
+      - name: Verify disposable first-run setup
+        run: python verify_setup.py
+
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:

@@ -1,5 +1,7 @@
 # ResolveDesk local authentication
 
+> Historical milestone document. For current installation and browser sign-in, see [local-setup.md](local-setup.md); for shared sessions, see [shared-session.md](shared-session.md). Test counts below describe this milestone, not the current suite.
+
 ## What this adds
 
 Authentication checks an account's credentials. Authorization checks which operations that account may perform. This step adds local customer/staff accounts, login, logout, session expiry, and a staff-only access check. Order, proposal, approval and refund operations are not exposed through the API yet.

@@ -20,7 +20,8 @@ Do this before final screenshots and README presentation. Review a visual direct
 - [x] Redesign catalogue, product presentation, orders and order details.
 - [x] Redesign support conversation, refund submission, request tracking and assessment cases.
 - [x] Redesign staff review, decisions and simulation history.
-- [ ] Check mobile layouts, keyboard navigation, focus states, labels, contrast, and loading/empty/error states.
+- [x] Owner-reviewed customer and staff mobile layouts and shared-session navigation/refresh/logout (see verification-status.md).
+- [ ] Complete systematic keyboard navigation, focus, labels, contrast, and loading/empty/error-state review.
 - [ ] Recheck the complete customer and staff workflows after redesign.
 
 ## Product browsing
@@ -34,7 +35,8 @@ Do this before final screenshots and README presentation. Review a visual direct
 
 ## Final packaging
 
-- [ ] Reproducible setup and clean-install verification, including the planned Docker option.
+- [x] Current local setup guide and disposable first-run database/API verifier.
+- [ ] Fresh dependency-install verification and planned Docker option.
 - [ ] README explaining architecture, setup, screenshots, evaluation results and known limits.
 - [ ] Demo walkthrough and project explanation guide.
 - [ ] Optional hosting assessment within the zero-cost requirement; local model hosting must be evaluated separately.

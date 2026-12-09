@@ -1,5 +1,7 @@
 # ResolveDesk API foundation
 
+> Historical milestone document. For current installation and browser sign-in, see [local-setup.md](local-setup.md); for shared sessions, see [shared-session.md](shared-session.md). Test counts below describe this milestone, not the current suite.
+
 An API receives requests from other software and sends responses. An endpoint is an address for a particular operation. FastAPI defines the operations; Uvicorn runs the web server.
 
 ## Install
