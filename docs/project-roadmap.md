@@ -11,9 +11,9 @@ The core local demonstration is implemented: account roles, owned orders and cat
 - [x] Local customer → staff → customer browser walkthrough (before redesign).
 - [x] Commit, push and verify GitHub Actions for this milestone (1a7f382).
 
-## Next — full application redesign
+## Interface redesign and review
 
-Do this before final screenshots and README presentation. Review a visual direction before applying it throughout the app.
+The visual redesign is implemented. The remaining items concern systematic interaction and accessibility review.
 
 - [x] Agree typography, colours, spacing, navigation and reusable components.
 - [x] Redesign sign-in and account entry. Public sign-up is not currently implemented; adding registration would be a separate functional decision.
@@ -37,9 +37,9 @@ Do this before final screenshots and README presentation. Review a visual direct
 
 - [x] Current local setup guide and disposable first-run database/API verifier.
 - [x] Docker configuration and isolated persistent database option prepared (docs/docker-setup.md).
-- [ ] Confirm Docker image build/CI, Windows container persistence and live host Ollama connectivity.
-- [ ] README explaining architecture, setup, screenshots, evaluation results and known limits.
-- [ ] Demo walkthrough and project explanation guide.
+- [x] Confirm Docker image build/CI, Windows container persistence and live host Ollama connectivity (86e771f; see verification-status.md).
+- [x] README explaining architecture, setup, screenshot, historical evaluation results and known limits.
+- [x] Demo walkthrough and project explanation guide authored; executing and recording the complete post-redesign walkthrough remains above.
 - [ ] Optional hosting assessment within the zero-cost requirement; local model hosting must be evaluated separately.
 
 This is a local demonstration with simulated refunds. Passing tests does not mean every possible commerce feature or production requirement is implemented. Preserve the evaluation failures and development history when describing model performance.
