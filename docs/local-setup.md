@@ -83,4 +83,4 @@ GitHub Actions runs the tests and setup verifier on Windows and Ubuntu. Live mod
 - AI unavailable: check Ollama is running and the exact model is installed.
 - Port 8000 already in use: stop the old server or choose another port and use it consistently.
 
-Keep SQLite files, backups, passwords and tokens out of Git and shared archives. Keep this local demo bound to 127.0.0.1. Docker packaging and public hosting remain separate, unfinished tasks.
+Keep SQLite files, backups, passwords and tokens out of Git and shared archives. Keep this local demo bound to 127.0.0.1. An optional Docker setup is documented in [docker-setup.md](docker-setup.md); its container execution checks are tracked separately. Public hosting remains unfinished.

@@ -56,6 +56,8 @@ print('PASS: fresh database, 12 product pages/images, customer/staff API access 
 
 def main():
     environment = os.environ.copy()
+    # Never inherit an operator's live database override, including in Docker.
+    environment.pop('RESOLVEDESK_DB_PATH', None)
     for name in ('HTTP_PROXY', 'HTTPS_PROXY', 'ALL_PROXY', 'http_proxy', 'https_proxy', 'all_proxy'):
         environment.pop(name, None)
     with tempfile.TemporaryDirectory(prefix='resolvedesk-setup-') as folder:

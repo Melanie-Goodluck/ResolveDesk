@@ -36,7 +36,8 @@ Do this before final screenshots and README presentation. Review a visual direct
 ## Final packaging
 
 - [x] Current local setup guide and disposable first-run database/API verifier.
-- [ ] Fresh dependency-install verification and planned Docker option.
+- [x] Docker configuration and isolated persistent database option prepared (docs/docker-setup.md).
+- [ ] Confirm Docker image build/CI, Windows container persistence and live host Ollama connectivity.
 - [ ] README explaining architecture, setup, screenshots, evaluation results and known limits.
 - [ ] Demo walkthrough and project explanation guide.
 - [ ] Optional hosting assessment within the zero-cost requirement; local model hosting must be evaluated separately.

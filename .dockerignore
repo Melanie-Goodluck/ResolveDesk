@@ -1,0 +1,9 @@
+**
+!requirements.txt
+!*.py
+!static/
+!static/**
+!data/
+!data/orders.json
+!data/catalogue.json
+!data/product_details.json

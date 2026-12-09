@@ -1,5 +1,6 @@
 """Read-only agent tools scoped to an authenticated customer, never a global identity."""
 import re
+import os
 import json
 import httpx
 from ollama import Client, ResponseError
@@ -171,7 +172,7 @@ def investigate_support(question, customer_id, *, model_client=None, db_path=Non
         return result('Please provide your order number, for example RD-1001.', 'needs_order_number')
     if len(ids) != 1:
         return result('Please ask about one order at a time.', 'needs_one_order')
-    client = model_client or Client(host='http://localhost:11434', timeout=120, trust_env=False)
+    client = model_client or Client(host=os.environ.get('RESOLVEDESK_OLLAMA_URL') or 'http://localhost:11434', timeout=120, trust_env=False)
     try:
         response = client.chat(model='qwen3:1.7b', stream=False, think=False,
             messages=[{'role': 'system', 'content': ROUTING_PROMPT},

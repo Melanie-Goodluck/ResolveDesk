@@ -1,0 +1,25 @@
+name: resolvedesk
+services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:8001:8000"
+    environment:
+      RESOLVEDESK_DB_PATH: /var/lib/resolvedesk/resolvedesk.sqlite3
+      RESOLVEDESK_OLLAMA_URL: http://host.docker.internal:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - resolvedesk_data:/var/lib/resolvedesk
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health/live', timeout=3).read()"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+volumes:
+  resolvedesk_data:

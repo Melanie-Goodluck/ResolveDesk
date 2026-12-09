@@ -22,3 +22,7 @@ The open select menu extending outside the simulator frame was observed; no appl
 - Full confirmed refund and support-case mutation walkthrough after redesign (navigation checks alone do not establish this).
 - Clean dependency installation outside existing QA/CI, Docker packaging, and live model reevaluation.
 - Production security, concurrency, real commerce and hosting are outside the completed local-demo scope.
+
+## Docker preparation — 9 December 2026
+
+Owner confirmed Docker Desktop Client and Server and Compose on Windows. Container packaging is now prepared with a separate persistent volume and loopback-only port 8001. Agent checks: 223 Python tests and 45 JavaScript tests pass, including database override isolation and persistence across Python processes. YAML parses successfully. This environment has no Docker executable, so no local image build or container execution is claimed. The new CI Docker job, owner Windows container recreation check and live Ollama connectivity/inference remain pending. See docker-setup.md.

@@ -59,3 +59,37 @@ jobs:
 
       - name: Run JavaScript tests
         run: node --test tests/support_controller.test.cjs tests/refund_controller.test.cjs tests/staff_controller.test.cjs tests/request_history_controller.test.cjs tests/case_controller.test.cjs tests/auth_session.test.cjs
+
+  docker:
+    if: github.event.repository.private == false
+    name: Docker build and smoke check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Build image and initialize separate volume
+        run: |
+          docker compose config --quiet
+          docker compose build
+          docker compose run --rm app python migrate_orders.py
+          docker compose run --rm app python migrate_products.py
+          docker compose run --rm app python manage_accounts.py init
+      - name: Verify disposable setup inside image
+        run: docker compose run --rm app python verify_setup.py
+      - name: Check HTTP and volume after container recreation
+        run: |
+          docker compose up -d --wait
+          curl --fail http://127.0.0.1:8001/api/health/live
+          curl --fail http://127.0.0.1:8001/ > /dev/null
+          curl --fail http://127.0.0.1:8001/api/products/PRD-012 > /dev/null
+          docker compose down
+          docker compose up -d --wait
+          curl --fail http://127.0.0.1:8001/api/products/PRD-012 > /dev/null
+      - name: Container logs
+        if: always()
+        run: docker compose logs --tail 100
+      - name: Remove disposable CI containers and data
+        if: always()
+        run: docker compose down --volumes

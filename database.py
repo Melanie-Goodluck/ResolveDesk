@@ -1,8 +1,10 @@
 """Shared SQLite location; runtime code never silently seeds orders."""
 from pathlib import Path
 import sqlite3
+import os
 
-DEFAULT_DB_PATH = Path(__file__).resolve().parent / 'data' / 'resolvedesk.sqlite3'
+DEFAULT_DB_PATH = Path(os.environ.get('RESOLVEDESK_DB_PATH') or
+                       Path(__file__).resolve().parent / 'data' / 'resolvedesk.sqlite3')
 
 
 def connect_existing(db_path=None, *, readonly=False):
