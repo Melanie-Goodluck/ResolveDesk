@@ -6,8 +6,6 @@ The project demonstrates a complete support workflow: the model helps route a qu
 
 ![ResolveDesk customer support showing an answer grounded in a fictional order record](docs/images/order-support.webp)
 
-*Owner-provided screenshot of the Docker application. Dates and order records are fictional seed data.*
-
 ## What you can do
 
 - Browse twelve fictional products, search and filter the catalogue, and open individual product pages.
@@ -24,14 +22,16 @@ Product images are AI-generated because ResolveDesk uses fictional products. The
 
 ```mermaid
 flowchart TD
-    Browser[Customer and staff browser] --> API[FastAPI]
-    API --> Auth[Session and ownership checks]
-    Auth --> Support[Read-only support service]
-    Auth --> Workflow[Confirmed workflow actions]
-    Support <--> Model[Local Ollama model]
-    Support --> DB[(SQLite)]
+    Browser["Browser"] --> API["FastAPI"]
+    API --> Auth["Access checks"]
+    Auth --> Support["Read-only support"]
+    Auth --> Workflow["Workflow actions"]
+    Support <--> Model["Ollama"]
+    Support --> DB[("SQLite")]
     Workflow --> DB
 ```
+
+Customers and staff use the browser interface. Access checks validate sessions, roles and order ownership before requests reach the read-only support service or confirmed workflow actions. Ollama runs the local model; SQLite stores application records.
 
 The support service validates model-selected tools and arguments before looking up records or checking eligibility. Customer identity comes from the authenticated session. Application code formats the factual response; the model does not receive unrestricted database or refund execution access.
 
