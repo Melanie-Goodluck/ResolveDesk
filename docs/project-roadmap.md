@@ -23,7 +23,7 @@ The visual redesign is implemented. The remaining items concern systematic inter
 - [x] Owner-reviewed customer and staff mobile layouts and shared-session navigation/refresh/logout (see verification-status.md).
 - [ ] Complete systematic keyboard navigation, focus, labels, contrast, and loading/empty/error-state review.
 - [x] Recheck the main post-redesign refund and support-case customer → staff → customer workflows (9 December 2026; see verification-status.md).
-- [x] Set support-case timestamps to UK formatting, matching refund pages; browser confirmation after deployment remains pending.
+- [x] Set support-case timestamps to UK formatting, matching refund pages; owner confirmed the rebuilt UK date display.
 
 ## Product browsing
 
@@ -44,3 +44,15 @@ The visual redesign is implemented. The remaining items concern systematic inter
 - [ ] Optional hosting assessment within the zero-cost requirement; local model hosting must be evaluated separately.
 
 This is a local demonstration with simulated refunds. Passing tests does not mean every possible commerce feature or production requirement is implemented. Preserve the evaluation failures and development history when describing model performance.
+
+## Routing evaluation milestone — 10 December 2026
+
+- [x] Compare native routing with two task-list candidates using disposable evaluation databases.
+- [x] Record latest native results: 8/10 account/mixed and 14/16 verification tasks.
+- [x] Preserve failures and earlier results, including the unsuccessful task-list experiments.
+- [x] Retain native browser/default routing and keep task-list routing evaluation-only.
+- [x] Owner confirmed 234 Python tests pass on Windows.
+- [ ] Commit the evaluation work and verify the new GitHub Actions run.
+- [ ] Archive raw reports with source/model metadata and final commit reference.
+
+This closes the current comparison, not the known mixed-request and identity-override limitations. Further model comparisons or independent evaluation are future work; no more prompt changes are planned in this milestone.

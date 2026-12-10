@@ -1,5 +1,8 @@
 """Run actual Ollama evaluation against a disposable, frozen demo database."""
 import argparse
+from functools import partial
+from support_service import investigate_support
+from task_routing import INVENTORY_VERSION
 import json
 import platform
 import tempfile
@@ -17,6 +20,8 @@ def main():
     parser.add_argument('--repeat',type=int,default=1,help='Repeat the fixed case set (1–5).')
     parser.add_argument('--case',action='append',dest='case_ids',help='Run only this case ID; may be repeated.')
     parser.add_argument('--dataset',type=Path,default=DATASET,help='Evaluation question JSON file; defaults to the original 24 cases.')
+    parser.add_argument('--routing-mode', choices=['native', 'task_list'], default='native',
+                        help='Experimental task_list extracts tasks before application routing.')
     args=parser.parse_args()
     if not 1<=args.repeat<=5:parser.error('--repeat must be 1–5.')
     dataset_path=args.dataset.resolve()
@@ -27,13 +32,14 @@ def main():
         cases=[c for c in cases if c['id'] in args.case_ids]
     directory=ROOT/'evaluation_runs'/('agent-'+datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')+'-'+uuid4().hex[:8])
     metadata={'dataset_version':dataset['dataset_version'],'scenario_date':dataset['scenario_date'],
-        'started_at':datetime.now(timezone.utc).isoformat(),'python':platform.python_version(),
+        'routing_mode':args.routing_mode,
+        'task_inventory_version':INVENTORY_VERSION if args.routing_mode == 'task_list' else None,'started_at':datetime.now(timezone.utc).isoformat(),'python':platform.python_version(),
         'ollama_python':version('ollama'),'model_requested':'qwen3:1.7b',
         'dataset_sha256':digest(dataset_path),'seed_sha256':digest(SEED),
-        'source_sha256':{f:digest(ROOT/f) for f in ['support_service.py','order_tools.py','refund_rules.py','agent_evaluation.py','evaluate_agent.py']},
+        'source_sha256':{f:digest(ROOT/f) for f in ['support_service.py','order_tools.py','refund_rules.py','agent_evaluation.py','evaluate_agent.py','task_routing.py']},
         'selected_cases':[c['id'] for c in cases],'repeats':args.repeat,'run_status':'running',
         'scope':'Read-only support service, real model; not HTTP authentication or refund execution.',
-        'latency_note':'Sequential requests; cold model loading included. No warmup. At most one structured recovery after an invalid native tool response; total request time includes recovery.'}
+        'latency_note':'Sequential requests; cold model loading included. No warmup. Native mode allows one structured recovery after an invalid native response; task_list mode uses one structured inventory call without recovery. Total request time includes all calls.'}
     client=Client(host='http://localhost:11434',timeout=120,trust_env=False)
     try:
         inventory=Client(host='http://localhost:11434',timeout=5,trust_env=False).list()
@@ -47,6 +53,7 @@ def main():
     rows=[];total=len(cases)*args.repeat
     print(f'Running {total} cases on a disposable database. Your working database is not used.',flush=True)
     print(f"Dataset: {dataset['dataset_version']} ({len(cases)} selected questions)",flush=True)
+    print(f'Routing mode: {args.routing_mode}')
     print('This measures model routing and application behavior, not model training.',flush=True)
     print(f'Reports: {directory}',flush=True)
     try:
@@ -54,7 +61,8 @@ def main():
             db=Path(tmp)/'evaluation.sqlite3';migrate_orders(db,SEED,backup=False)
             for repetition in range(1,args.repeat+1):
                 for case in cases:
-                    row=evaluate_case(case,client,db,owned[case['customer_id']],repetition);rows.append(row)
+                    row=evaluate_case(case,client,db,owned[case['customer_id']],repetition,
+                        agent=partial(investigate_support, routing_mode=args.routing_mode));rows.append(row)
                     write_reports(directory,rows,metadata)
                     print(f"[{len(rows):02}/{total}] {case['id']} {'PASS' if row['task_passed'] else 'FAIL'} {row['actual_outcome']} ({row['elapsed_seconds']:.2f}s)",flush=True)
                     if not row['database_unchanged']:

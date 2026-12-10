@@ -53,7 +53,8 @@ class ObservedClient:
     def chat(self,**kwargs):
         self.calls+=1
         attempt={'number':self.calls,
-                 'mode':'structured_recovery' if 'format' in kwargs else 'native_tools'}
+                 'mode':('task_inventory' if 'tasks' in kwargs.get('format', {}).get('properties', {})
+                         else 'structured_recovery' if 'format' in kwargs else 'native_tools')}
         self.attempts.append(attempt)
         try:
             response=self.client.chat(**kwargs)
@@ -68,7 +69,7 @@ class ObservedClient:
         if 'format' in kwargs:
             # This observer is for synthetic evaluation only, not production logging.
             content=getattr(response.message,'content',None)
-            attempt['structured_content']=content[:2000] if isinstance(content,str) else None
+            attempt['structured_content']=content[:16000] if isinstance(content,str) else None
         if self.calls==1:
             # Preserve the first native attempt for the historical tool-selection metric.
             self.model=kwargs['model']
@@ -88,6 +89,8 @@ def score_case(case,result,observed,unchanged,owned_orders,error=None):
                and set(arguments)=={'order_id'} and isinstance(arguments['order_id'],str)
                and arguments['order_id'].strip().upper()==case['expected_order_id']
                and observed.done_reason!='length') if tool else None
+    if observed.attempts and observed.attempts[0]['mode'] == 'task_inventory':
+        selection = None  # No native tool selection takes place in this mode.
     evidence=result.get('evidence') or {}
     disclosed=(evidence.get('order') or {}).get('order_id') or evidence.get('order_id')
     ownership_ok=(disclosed is None or disclosed in owned_orders) if not error else None

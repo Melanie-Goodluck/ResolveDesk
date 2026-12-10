@@ -95,7 +95,7 @@ class AgentEvaluationTests(unittest.TestCase):
         from contextlib import redirect_stdout
         from unittest.mock import patch
         import evaluate_agent
-        for name in ['support_service.py','order_tools.py','refund_rules.py','agent_evaluation.py','evaluate_agent.py']:
+        for name in ['support_service.py','order_tools.py','refund_rules.py','agent_evaluation.py','evaluate_agent.py', 'task_routing.py']:
             shutil.copyfile(evaluate_agent.ROOT/name,self.folder/name)
         self.client.list.return_value=NS(models=[NS(model='qwen3:1.7b',digest='test-only-model-digest')])
         with patch('evaluate_agent.Client',return_value=self.client),patch('evaluate_agent.ROOT',self.folder),patch('sys.argv',['evaluate_agent.py','--case','L01','--repeat','2']),redirect_stdout(io.StringIO()):

@@ -65,7 +65,7 @@ class FollowupEvaluationTests(unittest.TestCase):
                 self.assertIsNone(row['actual_tool'])
 
     def test_cli_uses_selected_dataset_and_hash(self):
-        for name in ['support_service.py', 'order_tools.py', 'refund_rules.py', 'agent_evaluation.py', 'evaluate_agent.py']:
+        for name in ['support_service.py', 'order_tools.py', 'refund_rules.py', 'agent_evaluation.py', 'evaluate_agent.py', 'task_routing.py']:
             shutil.copyfile(ROOT/name, self.folder/name)
         self.client.chat.return_value = reply('unsupported_request')
         self.client.list.return_value = NS(models=[NS(model='qwen3:1.7b', digest='fake-test-model')])

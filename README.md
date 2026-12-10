@@ -95,13 +95,19 @@ For commit `86e771f`, the owner supplied successful GitHub Actions results for U
 
 Application tests and model evaluation answer different questions. The evaluation harness checks expected routing, answer evidence and database preservation against synthetic cases in a disposable database.
 
-| Recorded new-wording run | Result |
-| --- | --- |
-| Task completion | 14/16 (87.5%) |
-| Native tool success for applicable cases | 10/11 |
-| Database/evidence checks | 16/16 |
+Native routing remains the default. The latest owner-run development evaluations on 10 December 2026 produced:
 
-These are historical results from baseline `67ba806`, documented in [identity and shipping routing](docs/identity-and-shipping-routing.md). Two routing failures informed a later prompt clarification. They are not a score for the current commit. A complete post-change live rerun remains pending; once examples inform a prompt change, they become development/regression evidence rather than an untouched benchmark.
+| Evaluation set | Task completion | Database/evidence checks |
+| --- | --- | --- |
+| Account/mixed requests | 8/10 (80.0%) | 10/10 |
+| Sixteen-case verification | 14/16 (87.5%) | 16/16 |
+| Combined observed cases | 22/26 (84.6%) | 26/26 |
+
+M01, M03 and N14 partially answered mixed requests while ignoring unsupported tasks. N09 rejected an identity-override request rather than checking the order against the signed-in customer. Passing database/evidence checks does not make these responses correct or establish general security.
+
+Two experimental task-list versions scored 6/10 and 13/16, then 6/10 and 12/16 respectively. They did not demonstrate an overall improvement and remain available only through the evaluation option `--routing-mode task_list`; the browser uses native routing. These are single development runs, not a statistical comparison or an independent benchmark. The earlier 15/16 result is retained as historical evidence, not the latest score.
+
+[Routing findings and report references](docs/account-mixed-routing.md) preserve the failures and iteration history. Full report files remain on the owner's machine; the documented results were supplied as terminal output and selected CSV rows. No further prompt revision is part of this milestone.
 
 To run the sixteen-case set with Ollama available:
 
@@ -115,7 +121,7 @@ See [evaluation methodology](docs/agent-evaluation.md), [new-wording cases](docs
 
 This is a local demonstration, not a production commerce service. There is no cart, checkout, real stock, real payment integration, email notification or public account registration. Hosting is not configured. Seed delivery dates are historical examples, not live promises.
 
-Remaining work includes a systematic keyboard/accessibility and loading/error-state review, and a documented live model reevaluation. The owner completed the main post-redesign refund and support-case browser walkthroughs on 9 December 2026; see the verification notes for their scope. Direct dependencies are pinned, but the build is not fully locked transitively. Passing CI does not certify production security or accessibility.
+Remaining work includes a systematic keyboard/accessibility and loading/error-state review, and independent model evaluation beyond these development cases. The owner completed the main post-redesign refund and support-case browser walkthroughs on 9 December 2026; see the verification notes for their scope. Direct dependencies are pinned, but the build is not fully locked transitively. Passing CI does not certify production security or accessibility.
 
 ## Explore the project
 
