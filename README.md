@@ -115,7 +115,7 @@ See [evaluation methodology](docs/agent-evaluation.md), [new-wording cases](docs
 
 This is a local demonstration, not a production commerce service. There is no cart, checkout, real stock, real payment integration, email notification or public account registration. Hosting is not configured. Seed delivery dates are historical examples, not live promises.
 
-Remaining work includes a systematic keyboard/accessibility and loading/error-state review, a complete post-redesign customer-to-staff workflow recheck, and a documented live model reevaluation. Direct dependencies are pinned, but the build is not fully locked transitively. Passing CI does not certify production security or accessibility.
+Remaining work includes a systematic keyboard/accessibility and loading/error-state review, and a documented live model reevaluation. The owner completed the main post-redesign refund and support-case browser walkthroughs on 9 December 2026; see the verification notes for their scope. Direct dependencies are pinned, but the build is not fully locked transitively. Passing CI does not certify production security or accessibility.
 
 ## Explore the project
 

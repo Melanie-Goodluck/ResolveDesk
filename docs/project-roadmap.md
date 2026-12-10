@@ -22,7 +22,8 @@ The visual redesign is implemented. The remaining items concern systematic inter
 - [x] Redesign staff review, decisions and simulation history.
 - [x] Owner-reviewed customer and staff mobile layouts and shared-session navigation/refresh/logout (see verification-status.md).
 - [ ] Complete systematic keyboard navigation, focus, labels, contrast, and loading/empty/error-state review.
-- [ ] Recheck the complete customer and staff workflows after redesign.
+- [x] Recheck the main post-redesign refund and support-case customer → staff → customer workflows (9 December 2026; see verification-status.md).
+- [x] Set support-case timestamps to UK formatting, matching refund pages; browser confirmation after deployment remains pending.
 
 ## Product browsing
 
@@ -39,7 +40,7 @@ The visual redesign is implemented. The remaining items concern systematic inter
 - [x] Docker configuration and isolated persistent database option prepared (docs/docker-setup.md).
 - [x] Confirm Docker image build/CI, Windows container persistence and live host Ollama connectivity (86e771f; see verification-status.md).
 - [x] README explaining architecture, setup, screenshot, historical evaluation results and known limits.
-- [x] Demo walkthrough and project explanation guide authored; executing and recording the complete post-redesign walkthrough remains above.
+- [x] Demo walkthrough and project explanation guide authored; main refund and support-case walkthroughs recorded.
 - [ ] Optional hosting assessment within the zero-cost requirement; local model hosting must be evaluated separately.
 
 This is a local demonstration with simulated refunds. Passing tests does not mean every possible commerce feature or production requirement is implemented. Preserve the evaluation failures and development history when describing model performance.

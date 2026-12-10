@@ -12,7 +12,7 @@ function clear(message=''){
   selectedCase=null;byId('case-queue').replaceChildren();byId('case-queue').hidden=true;byId('case-list').replaceChildren();byId('identity').textContent='';byId('submission').reset();notice(message);
 }
 function element(tag,text){const node=document.createElement(tag);node.textContent=text;return node;}
-function date(value){return new Date(value).toLocaleString();}
+function date(value){return new Date(value).toLocaleString('en-GB');}
 async function load(){
   const version=++listVersion, current=epoch;
   byId('previous').disabled=true;byId('next').disabled=true;

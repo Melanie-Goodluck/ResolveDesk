@@ -1,6 +1,6 @@
 # Verification status — 9 December 2026
 
-Evidence below describes observed checks, not a production-readiness certification. Owner-supplied terminal output and screenshots are distinguished from automated coverage. No new application tests were run for the README/documentation-only update.
+Evidence below describes observed checks, not a production-readiness certification. Owner-supplied terminal output and screenshots are distinguished from automated coverage. The latest update changes case timestamp formatting and records the completed browser walkthroughs.
 
 | Area | Evidence | Scope and limits |
 | --- | --- | --- |
@@ -14,7 +14,8 @@ Evidence below describes observed checks, not a production-readiness certificati
 | Host Ollama | check_ollama.py passed and listed qwen3:1.7b | Connectivity/model listing only |
 | Live support | Owner screenshot: RD-1001 delivery query returned stored shipped/delayed facts | One successful query; not a complete evaluation run |
 | Responsive interface | Owner reviewed customer and staff mobile simulations, navigation and shared-session behaviour | Not physical-device coverage, screen-reader testing or measured accessibility compliance |
-| Earlier workflow | Customer → staff → customer case walkthrough recorded before redesign | Complete post-redesign mutation walkthrough remains to be recorded |
+| Refund walkthrough after redesign | Owner screenshots show RD-1002 submission, saved approval without execution, separate £42 simulation, customer completion history and cancelled order with £42 refunded | Main success path passed; does not establish every rejection, retry or concurrency scenario |
+| Case walkthrough after redesign | Owner screenshots show RD-1001 submission, staff reply and the same reply visible to customer1 with a resolution timestamp | Main success path passed; does not establish every error or duplicate scenario |
 
 During Docker preparation, local regression results were recorded as 223 Python tests and 45 JavaScript tests passing. The later CI screenshot confirms successful jobs but does not itself expose those counts. Keep these distinct from model evaluation metrics.
 
@@ -26,11 +27,18 @@ A full live rerun after that clarification and Docker packaging has not been sup
 
 ## Still to verify
 
-- Complete post-redesign refund submission, staff decision, separate execution and customer tracking in the browser.
-- Complete post-redesign case submission, staff reply and customer tracking.
+- Confirm the updated UK case timestamp display in the browser after rebuilding the Docker app.
 - Systematic keyboard navigation, focus, labels, screen-reader behaviour and measured contrast.
 - Loading, empty, unavailable-model and error states across the customer and staff pages.
 - A reproducible live model evaluation with raw reports, model identity, commit and limitations recorded.
 - External backup/restore procedures if the project grows beyond disposable local demonstration use.
 
 Use the [demo walkthrough](demo-walkthrough.md) to record the browser checks. Public deployment, real payments and production hardening are outside the verified scope.
+
+## Browser walkthrough evidence — 9 December 2026
+
+RD-1002 was submitted at 22:18:55, approved at 22:26:59 and executed separately at 22:33:57, as displayed in the supplied screenshots. Customer tracking showed all three events; the order detail showed cancellation and exactly £42.00 refunded against the £42.00 original total.
+
+RD-1001 was submitted at 22:44:11 and resolved at 22:52:12. The customer view displayed the original message and saved staff reply. The reply described the recorded depot disruption and did not claim a refund or courier contact had occurred.
+
+Case pages previously used the browser's default date locale, which rendered these dates as month/day/year. Their shared date helper now explicitly uses en-GB, matching refund pages, while preserving the browser's local time zone. Stored timestamps are unchanged. JavaScript syntax, an existing case-controller test suite and a formatter spot check under an en-US default locale were checked for this update. Browser confirmation of the new formatting is still pending.
