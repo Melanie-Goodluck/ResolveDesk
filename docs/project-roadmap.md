@@ -52,7 +52,15 @@ This is a local demonstration with simulated refunds. Passing tests does not mea
 - [x] Preserve failures and earlier results, including the unsuccessful task-list experiments.
 - [x] Retain native browser/default routing and keep task-list routing evaluation-only.
 - [x] Owner confirmed 234 Python tests pass on Windows.
-- [ ] Commit the evaluation work and verify the new GitHub Actions run.
+- [x] Commit the evaluation work and verify the new GitHub Actions run (854bf58; owner-provided screenshot, all three jobs passed).
 - [ ] Archive raw reports with source/model metadata and final commit reference.
 
 This closes the current comparison, not the known mixed-request and identity-override limitations. Further model comparisons or independent evaluation are future work; no more prompt changes are planned in this milestone.
+
+## Public portfolio deployment
+
+- [x] Prepare disposable visitor workspaces and password-free demo roles.
+- [x] Prepare a separate hosted-model adapter with bounded usage.
+- [x] Prepare a Free Render service configuration and deployment guide.
+- [ ] Push changes, deploy and verify the public URL.
+- [ ] Evaluate the hosted model independently from local Qwen.

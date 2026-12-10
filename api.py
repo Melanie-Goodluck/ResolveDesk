@@ -1,5 +1,6 @@
 """Local authenticated customer order lookup and role checks."""
 import sqlite3
+import os
 from threading import BoundedSemaphore
 from support_service import investigate_support, SupportUnavailable
 from typing import Annotated
@@ -236,12 +237,26 @@ _support_slot = BoundedSemaphore(1)
 
 
 @app.post('/api/support/investigate', response_model=SupportResponse, tags=['Customer support'])
-def support_investigate(payload: SupportRequest, user: Annotated[dict, Depends(customer_user)]):
+def support_investigate(request: Request, payload: SupportRequest, user: Annotated[dict, Depends(customer_user)]):
     if not _support_slot.acquire(blocking=False):
         raise HTTPException(503, 'Support is busy. Please try again shortly.', headers={'Retry-After': '5'})
     try:
+        if hasattr(request.app.state, 'demo_store'):
+            from hosted_model import HostedClient
+            from public_demo import DemoLimit, DemoExpired
+            if not os.environ.get('GROQ_API_KEY'):
+                raise HTTPException(503, 'Hosted AI is not configured. You can still explore orders, refunds and support cases.')
+            try:
+                request.app.state.demo_store.allow_ai(request.headers.get('X-Demo-Workspace'))
+            except DemoLimit:
+                raise HTTPException(429, 'The free AI demo has reached its usage limit. Please try later or use the order pages.') from None
+            except DemoExpired:
+                raise HTTPException(401, 'Start a fresh demo from the toolbar.') from None
+            return investigate_support(payload.question, user['customer_id'], model_client=HostedClient())
         return investigate_support(payload.question, user['customer_id'])
     except SupportUnavailable:
+        if hasattr(request.app.state, 'demo_store'):
+            raise HTTPException(503, 'Hosted AI is temporarily unavailable. Orders, refunds and support cases still work.') from None
         raise HTTPException(503, 'Local AI unavailable. Check that Ollama is running and qwen3:1.7b is installed.') from None
     except (sqlite3.Error, RuntimeError):
         raise HTTPException(503, 'Support data unavailable. Please try again later.') from None
@@ -472,3 +487,12 @@ def read_product(product_id: Annotated[str, Path(pattern=r'^PRD-[0-9]{3}$')]):
     if result is None:
         raise HTTPException(404, 'Product not found.')
     return result
+
+
+if os.environ.get('RESOLVEDESK_PUBLIC_DEMO') == '1':
+    from demo_api import configure
+    configure(app)
+else:
+    @app.get('/api/demo/meta', include_in_schema=False)
+    def demo_metadata():
+        return {'public_demo': False}

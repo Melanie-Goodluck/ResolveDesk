@@ -45,3 +45,13 @@ RD-1002 was submitted at 22:18:55, approved at 22:26:59 and executed separately 
 RD-1001 was submitted at 22:44:11 and resolved at 22:52:12. The customer view displayed the original message and saved staff reply. The reply described the recorded depot disruption and did not claim a refund or courier contact had occurred.
 
 Case pages previously used the browser's default date locale, which rendered these dates as month/day/year. Their shared date helper now explicitly uses en-GB, matching refund pages, while preserving the browser's local time zone. Stored timestamps are unchanged. JavaScript syntax, an existing case-controller test suite and a formatter spot check under an en-US default locale were checked for this update. The owner subsequently confirmed the rebuilt browser display uses UK dates. The supplied GitHub Actions screenshot for d6a61e2 shows Ubuntu, Windows and Docker build/smoke jobs passed.
+
+## Public demo preparation — 10 December 2026
+
+- 243 Python tests passed in a Linux Python 3.12 environment, including public visitor isolation, cross-workspace token rejection, role revocation, complete refund execution, support-case replies, expiry, capacity/AI limits, and hosted-adapter validation with mocked provider responses.
+- All 45 existing JavaScript controller tests passed.
+- Local Chromium browser checks passed for password-free customer/staff switching, returning to customer orders, refresh/session restoration, 390px mobile width without horizontal overflow, closed-menu inert state and Escape returning focus to the mobile menu button. No browser JavaScript errors were observed. A mobile screenshot was visually inspected.
+- The Render Blueprint passed validation against Render's public JSON schema; platform-side validation has not been run.
+- The previous routing milestone commit 854bf58 passed Ubuntu, Windows and Docker jobs, as shown in the owner's screenshot. The new public-demo changes still need their own pushed CI run.
+- Public URL, hosted browser workflows and real Groq inference remain unverified. Mocked adapter tests are not model-evaluation evidence. The historical local Qwen results must not be attributed to hosted GPT-OSS.
+- The keyboard/mobile checks above are limited checks, not a complete accessibility audit.

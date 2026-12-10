@@ -24,7 +24,7 @@ def decide_proposal(
         raise ValueError("A decision reason is required.")
 
     import database
-    db_path = Path(db_path if db_path is not None else database.DEFAULT_DB_PATH).resolve()
+    db_path = database.resolve_path(db_path)
     if not db_path.exists():
         return {"ok": False, "error": "proposal_not_found"}
 

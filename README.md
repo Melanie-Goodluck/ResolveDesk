@@ -49,6 +49,12 @@ An invalid native tool response can trigger one structured-JSON recovery attempt
 
 Useful entry points include [api.py](api.py), [support_service.py](support_service.py), [auth_store.py](auth_store.py), [refund_rules.py](refund_rules.py), [refund_execution.py](refund_execution.py) and [support_cases.py](support_cases.py).
 
+## Public demo
+
+A free hosted portfolio build is prepared with isolated, disposable visitor workspaces and customer/staff role controls. Deployment and hosted-model verification are pending; the live URL will be added after verification. See [public deployment guide](docs/public-demo.md).
+
+Public mode uses Groq-hosted GPT-OSS 20B when configured. The Qwen evaluation results below describe the local Ollama version only. Visitors can try the order, refund and case workflows without an AI key; the interface clearly reports when live AI is unavailable.
+
 ## Run locally
 
 Choose one setup route. Accounts are created by the operator; there is no public registration or built-in shared password.

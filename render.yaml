@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: resolvedesk-demo
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m uvicorn api:app --host 0.0.0.0 --port $PORT --workers 1 --no-access-log
+    healthCheckPath: /api/health/live
+    autoDeployTrigger: "off"
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.7
+      - key: RESOLVEDESK_PUBLIC_DEMO
+        value: "1"
+      - key: GROQ_API_KEY
+        sync: false
