@@ -46,7 +46,7 @@ const supportChat = ResolveDeskSupport.createSupportController({
       $('support-question').disabled = busy;
       $('clear-support').disabled = busy;
       $('support-send').textContent = busy ? 'Checking…' : 'Send question ';
-      $('support-status').textContent = busy ? 'Checking your question. The local model may take a minute to respond.' : '';
+      $('support-status').textContent = busy ? 'Checking your question…' : '';
     },
     error(text) {
       $('support-error').textContent = text;

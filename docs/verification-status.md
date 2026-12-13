@@ -27,7 +27,7 @@ The latest native runs on 10 December achieved 8/10 account/mixed tasks and 14/1
 
 Task-list v1 scored 6/10 and 13/16; v2 scored 6/10 and 12/16. Neither demonstrated an overall improvement across these suites. Native remains the browser/default route, with task-list v2 retained as an evaluation-only experiment. See [report references and limitations](account-mixed-routing.md). These cases informed development and are not an independent benchmark; a single run does not establish stable accuracy.
 
-The owner supplied a successful Windows run of all 234 Python tests after installing v2. The latest evaluation summaries report no unavailable-model or runner errors. Application tests and model task completion remain separate measures. CI for the new evaluation commit is pending; earlier CI success does not certify these uncommitted changes. Raw report files and source/model hashes have not been independently inspected.
+The owner supplied a successful Windows run of all 234 Python tests after installing v2. The latest evaluation summaries report no unavailable-model or runner errors. Application tests and model task completion remain separate measures. GitHub Actions run #11 passed on commit 854bf58. Raw report files and source/model hashes have not been independently inspected.
 
 ## Still to verify
 
@@ -36,7 +36,7 @@ The owner supplied a successful Windows run of all 234 Python tests after instal
 - Archive the existing raw evaluation reports and their model/source metadata alongside the final commit reference; obtain independent cases before claiming generalisation.
 - External backup/restore procedures if the project grows beyond disposable local demonstration use.
 
-Use the [demo walkthrough](demo-walkthrough.md) to record the browser checks. Public deployment, real payments and production hardening are outside the verified scope.
+Use the [demo walkthrough](demo-walkthrough.md) to record the browser checks. Real payments and production hardening are outside the verified scope.
 
 ## Browser walkthrough evidence — 9 December 2026
 
@@ -53,5 +53,5 @@ Case pages previously used the browser's default date locale, which rendered the
 - Local Chromium browser checks passed for password-free customer/staff switching, returning to customer orders, refresh/session restoration, 390px mobile width without horizontal overflow, closed-menu inert state and Escape returning focus to the mobile menu button. No browser JavaScript errors were observed. A mobile screenshot was visually inspected.
 - The Render Blueprint passed validation against Render's public JSON schema; platform-side validation has not been run.
 - The previous routing milestone commit 854bf58 passed Ubuntu, Windows and Docker jobs, as shown in the owner's screenshot. The new public-demo changes still need their own pushed CI run.
-- Public URL, hosted browser workflows and real Groq inference remain unverified. Mocked adapter tests are not model-evaluation evidence. The historical local Qwen results must not be attributed to hosted GPT-OSS.
+- On 13 December 2026, the [public demo](https://resolvedesk-demo.onrender.com/) at f29d727 returned the expected delivery explanation for RD-1001 and eligibility response for RD-1002 using the Groq configuration. Neither check submitted a refund. Mocked adapter tests are not model-evaluation evidence. The historical local Qwen results must not be attributed to hosted GPT-OSS.
 - The keyboard/mobile checks above are limited checks, not a complete accessibility audit.

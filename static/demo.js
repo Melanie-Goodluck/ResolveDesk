@@ -35,9 +35,9 @@
     panel.setAttribute('aria-label', 'Public demo controls');
     const title = document.createElement('strong'); title.textContent = 'Try ResolveDesk';
     const details = document.createElement('p');
-    details.textContent = 'Explore as a customer, then switch to staff to review your request. Your fictional workspace expires after one hour or a server restart. Do not enter personal information.';
+    details.textContent = 'Try a refund request as a customer, then switch to staff to review it. Your demo resets after an hour or if the server restarts. Use fictional details only.';
     const status = document.createElement('p'); status.setAttribute('role', 'status');
-    status.textContent = error || (info.ai_available ? 'Hosted AI via Groq · GPT-OSS 20B. Questions are sent to Groq. Free usage limits apply; local Qwen evaluation scores do not describe this model.' : 'Live AI is not configured. Orders, refunds and support cases are available.');
+    status.textContent = error || (info.ai_available ? 'Support questions go to Groq (GPT-OSS 20B). AI replies may pause if the demo reaches its free usage limit.' : 'AI replies are unavailable. You can still explore orders, refunds and support cases.');
     const controls = document.createElement('div');
     for (const [label, role, target] of [['Try customer', 'customer', '/#orders'], ['Try staff', 'staff', '/staff']]) {
       const button = document.createElement('button'); button.textContent = label; button.disabled = Boolean(error);

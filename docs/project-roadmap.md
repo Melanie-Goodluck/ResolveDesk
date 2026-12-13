@@ -41,7 +41,7 @@ The visual redesign is implemented. The remaining items concern systematic inter
 - [x] Confirm Docker image build/CI, Windows container persistence and live host Ollama connectivity (86e771f; see verification-status.md).
 - [x] README explaining architecture, setup, screenshot, historical evaluation results and known limits.
 - [x] Demo walkthrough and project explanation guide authored; main refund and support-case walkthroughs recorded.
-- [ ] Optional hosting assessment within the zero-cost requirement; local model hosting must be evaluated separately.
+- [x] Deploy a free demo with hosted inference separate from local Qwen.
 
 This is a local demonstration with simulated refunds. Passing tests does not mean every possible commerce feature or production requirement is implemented. Preserve the evaluation failures and development history when describing model performance.
 
@@ -62,5 +62,5 @@ This closes the current comparison, not the known mixed-request and identity-ove
 - [x] Prepare disposable visitor workspaces and password-free demo roles.
 - [x] Prepare a separate hosted-model adapter with bounded usage.
 - [x] Prepare a Free Render service configuration and deployment guide.
-- [ ] Push changes, deploy and verify the public URL.
+- [x] Deploy and verify the [public demo](https://resolvedesk-demo.onrender.com/).
 - [ ] Evaluate the hosted model independently from local Qwen.

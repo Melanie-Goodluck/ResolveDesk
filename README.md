@@ -1,8 +1,12 @@
 # ResolveDesk
 
-ResolveDesk is a local customer-support portfolio application for a fictional desk-accessories shop. Customers can browse products, check their own orders, ask a local AI assistant about delivery or refund eligibility, and submit requests for staff review.
+**[Try ResolveDesk live](https://resolvedesk-demo.onrender.com/)** · [Demo walkthrough](docs/demo-walkthrough.md) · [Deployment guide](docs/public-demo.md)
 
-The project demonstrates a complete support workflow: the model helps route a question, application code checks records and rules, and explicitly confirmed staff actions record simulated outcomes. No real payments, refunds or courier actions take place.
+ResolveDesk is a customer support application for a fictional shop. An AI assistant routes questions about deliveries and refunds. The application checks the order records and refund rules, and staff review requests before any simulated refund.
+
+**Try it without an account:** Select **Try customer**, open **Support** and ask “Why is RD-1001 delayed?” Then check whether RD-1002 qualifies for a refund. Submit the demo request and choose **Try staff** to review it. Approval and execution are separate steps. No real money moves.
+
+The free site may take 50 seconds or more to wake up. Each visitor gets a temporary workspace that resets after an hour or a server restart. Use fictional details only.
 
 ![ResolveDesk customer support showing an answer grounded in a fictional order record](docs/images/order-support.webp)
 
@@ -10,7 +14,7 @@ The project demonstrates a complete support workflow: the model helps route a qu
 
 - Browse twelve fictional products, search and filter the catalogue, and open individual product pages.
 - Sign in as a customer to view owned orders and recorded delivery information.
-- Ask about one order at a time through a local Ollama model.
+- Ask about one order at a time using Groq in the public demo or Ollama locally.
 - Check cancellation/refund eligibility and explicitly submit a request for staff approval.
 - Review requests as staff, record a decision, and separately execute an approved refund simulation.
 - Track request outcomes and submit an order assessment case with a customer-visible staff reply.
@@ -26,12 +30,12 @@ flowchart TD
     API --> Auth["Access checks"]
     Auth --> Support["Read-only support"]
     Auth --> Workflow["Workflow actions"]
-    Support <--> Model["Ollama"]
+    Support <--> Model["AI model"]
     Support --> DB[("SQLite")]
     Workflow --> DB
 ```
 
-Customers and staff use the browser interface. Access checks validate sessions, roles and order ownership before requests reach the read-only support service or confirmed workflow actions. Ollama runs the local model; SQLite stores application records.
+Customers and staff use the browser interface. Access checks validate sessions, roles and order ownership before requests reach the read-only support service or confirmed workflow actions. Groq runs the hosted model and Ollama runs the local model. SQLite stores application records.
 
 The support service validates model-selected tools and arguments before looking up records or checking eligibility. Customer identity comes from the authenticated session. Application code formats the factual response; the model does not receive unrestricted database or refund execution access.
 
@@ -43,6 +47,7 @@ An invalid native tool response can trigger one structured-JSON recovery attempt
 | Interface | HTML, CSS and JavaScript |
 | Persistence | SQLite with explicit migrations and backups |
 | Local model | Ollama, `qwen3:1.7b` |
+| Public demo | Render Free, Groq, GPT-OSS 20B |
 | Authentication | Argon2 password hashes, server-side token records, role and ownership checks |
 | Packaging | Native Python or Docker Compose with a separate persistent volume |
 | CI | Python/JavaScript tests on Ubuntu and Windows; Docker build and smoke check |
@@ -51,9 +56,9 @@ Useful entry points include [api.py](api.py), [support_service.py](support_servi
 
 ## Public demo
 
-A free hosted portfolio build is prepared with isolated, disposable visitor workspaces and customer/staff role controls. Deployment and hosted-model verification are pending; the live URL will be added after verification. See [public deployment guide](docs/public-demo.md).
+The [live demo](https://resolvedesk-demo.onrender.com/) sends support questions to Groq. Free usage limits can interrupt AI replies. Visitors can still browse orders, submit refund requests and review cases without an API key.
 
-Public mode uses Groq-hosted GPT-OSS 20B when configured. The Qwen evaluation results below describe the local Ollama version only. Visitors can try the order, refund and case workflows without an AI key; the interface clearly reports when live AI is unavailable.
+On 13 December 2026, two live browser checks confirmed the delivery explanation for RD-1001 and the refund eligibility response for RD-1002. These checks do not measure overall accuracy. The evaluation scores below apply only to local Qwen, not hosted GPT-OSS 20B.
 
 ## Run locally
 
@@ -125,7 +130,7 @@ See [evaluation methodology](docs/agent-evaluation.md), [new-wording cases](docs
 
 ## Scope and remaining work
 
-This is a local demonstration, not a production commerce service. There is no cart, checkout, real stock, real payment integration, email notification or public account registration. Hosting is not configured. Seed delivery dates are historical examples, not live promises.
+This is a demonstration, not a production commerce service. There is no cart, checkout, real stock, real payment integration, email notification or public account registration. Seed delivery dates are historical examples, not live promises.
 
 Remaining work includes a systematic keyboard/accessibility and loading/error-state review, and independent model evaluation beyond these development cases. The owner completed the main post-redesign refund and support-case browser walkthroughs on 9 December 2026; see the verification notes for their scope. Direct dependencies are pinned, but the build is not fully locked transitively. Passing CI does not certify production security or accessibility.
 
