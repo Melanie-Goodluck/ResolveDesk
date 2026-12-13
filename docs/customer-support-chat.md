@@ -12,7 +12,7 @@ This update connects the customer web interface to the existing authenticated su
 
 This page only checks information. It does not submit proposals, cancel orders, issue refunds or notify staff. Existing command-line approval workflows remain separate.
 
-Each question is independent. Include one order number in every question. Earlier messages are displayed for convenience but are not sent to the model as conversation memory. The page keeps at most 20 message bubbles in memory; signing out or refreshing clears them.
+Each question is independent. Include a product name or an order number. Name matches are restricted to your purchases. If several orders match, repeat the question with the relevant order number. Earlier messages are displayed for convenience but are not sent to the model as conversation memory. The page keeps at most 20 message bubbles in memory; signing out or refreshing clears them.
 
 ## Install this update
 
@@ -30,9 +30,9 @@ Open http://127.0.0.1:8000 and press Ctrl+F5 to reload changed scripts. Keep Oll
 ## Manual checks on your computer
 
 - Ask: My order RD-1001 has not arrived. Can you check it? Expect stored delivery information.
-- Ask without an order number. Expect a request for the number.
+- Ask without a product name or order number. Expect a clarification.
 - As CUST-001, ask about RD-1003. Expect an unavailable-order response without another customer's information.
-- Ask about refunding RD-1002. Its existing simulated refund should still be recognised; the chat must not modify it.
+- Ask about refunding RD-1002. The answer should reflect its current status without changing the order.
 - While a question is pending, Send is disabled to prevent duplicate requests.
 - Sign out during a request, then sign in again. The previous conversation and late reply must not appear in the new session.
 - If Ollama is unavailable, expect an error and the ability to retry manually. Requests are not retried automatically.
@@ -59,3 +59,7 @@ Node.js is not required to run ResolveDesk. A separate static preview was inspec
 - tests/support_controller.test.cjs: eight request-lifecycle tests.
 
 A session is a signed-in visit. A late response is a reply arriving after the customer has signed out or cleared that conversation. A controller is code that coordinates these events. These safeguards stop an old reply from appearing in another customer's session.
+
+### Tracking a refund
+
+Ask “Has my Mechanical Keyboard been refunded?” or give the order number if several purchases match. After the model routes the question to an order lookup or refund check, the app reads the signed-in customer's refund history. Approval alone leaves the order unchanged. Staff must separately review and execute the simulated refund. Chat never executes it.

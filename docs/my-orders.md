@@ -37,8 +37,7 @@ Try limit=1 and offset=2: only RD-1004, total=3, has_more=false.
 Pagination means returning a long list in smaller pages. Limit is the maximum
 number of orders to return; offset is how many to skip. The default limit is 20
 and the maximum is 100. Total counts only the signed-in customer's orders.
-Orders sort by order number, not purchase time: the current database has no
-purchase timestamp. Results are consistent within each request; if orders are
+The default sort is by order number. The browser requests newest=true to show recently inserted orders first. Each order includes a products list with names and quantities. Results are consistent within each request; if orders are
 added between page requests, refresh the list.
 
 With no valid session, the endpoint returns 401. Staff accounts receive 403 on

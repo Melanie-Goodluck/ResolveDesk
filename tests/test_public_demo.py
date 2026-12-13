@@ -100,3 +100,102 @@ class PublicDemoTests(unittest.TestCase):
         self.assertIn("frame-ancestors 'none'", r.headers['content-security-policy'])
         from api import app
         self.assertFalse(hasattr(app.state, 'demo_store'))
+
+    def test_checkout_is_atomic_scoped_and_retryable(self):
+        a, b = self.role(self.a), self.role(self.b)
+        url = '/api/orders/checkout'
+        cart = dict(items=[dict(product_id='PRD-002', quantity=2), dict(product_id='PRD-004', quantity=1)],
+                    request_id=str(uuid4()), confirmed=True, total_pence=7200)
+        for change in [dict(confirmed=False), dict(total_pence=1), dict(customer_id='CUST-002'),
+                       dict(items=[dict(product_id='PRD-999', quantity=1)]),
+                       dict(items=[dict(product_id='PRD-002', quantity=-1)])]:
+            self.assertIn(self.client.post(url, headers=a, json=cart | change).status_code, (409, 422))
+        self.assertEqual(self.client.get('/api/orders', headers=a).json()['total'], 3)
+        first = self.client.post(url, headers=a, json=cart)
+        self.assertEqual(first.status_code, 200, first.text)
+        oid = first.json()['order_id']
+        self.assertEqual(self.client.post(url, headers=a, json=cart).json(), first.json())
+        self.assertEqual(self.client.post(url, headers=a, json=cart | dict(total_pence=1)).status_code, 409)
+        page = self.client.get('/api/orders?newest=true', headers=a).json()
+        self.assertEqual(page['total'], 4)
+        self.assertEqual(page['orders'][0]['products'], ['Wireless Mouse × 2', 'USB-C Hub'])
+        self.assertEqual(self.client.get('/api/orders/'+oid+'/items', headers=a).json()['total_pence'], 7200)
+        self.assertEqual(self.client.get('/api/orders/'+oid, headers=b).status_code, 404)
+        terms = dict(confirmed=True, amount_pence=7200, currency='GBP', policy_version='demo-v1')
+        r = self.client.post('/api/orders/'+oid+'/refund-proposals', headers=a, json=terms)
+        self.assertEqual(r.status_code, 200, r.text)
+        staff = self.role(self.a, 'staff')
+        self.assertEqual(self.client.post(url, headers=staff, json=cart).status_code, 403)
+        path = '/api/staff/proposals/'+r.json()['proposal']['proposal_id']
+        approval = dict(confirmed=True, decision='approved', reason='Not dispatched.')
+        self.assertEqual(self.client.post(path+'/decision', headers=staff, json=approval).status_code, 200)
+        self.assertEqual(self.client.post(path+'/execute', headers=staff, json=terms | dict(order_id=oid)).status_code, 200)
+        a = self.role(self.a)
+        order = self.client.get('/api/orders/'+oid, headers=a).json()['order']
+        self.assertEqual((order['order_status'], order['refunded_pence']), ('cancelled', 7200))
+
+    def test_name_matches_only_owned_purchases_and_asks_on_repeats(self):
+        from types import SimpleNamespace as NS
+        a = self.role(self.a)
+
+        def ask(question):
+            return self.client.post('/api/support/investigate', headers=a, json={'question': question}).json()
+
+        with patch.dict(os.environ, {'GROQ_API_KEY': 'mock'}), patch('hosted_model.HostedClient.chat') as chat:
+            hidden = ask('Where is my Mechanical Keyboard?')
+            self.assertNotIn('RD-1003', str(hidden))
+            self.assertEqual(hidden['outcome'], 'order_unavailable')
+            chat.assert_not_called()
+            def reply(name, oid):
+                call = NS(function=NS(name=name, arguments={'order_id': oid}))
+                return NS(done_reason='stop', message=NS(content='', tool_calls=[call]))
+            chat.return_value = reply('lookup_order', 'RD-1001')
+            self.assertIn('delayed', ask('Where is my laptop stand?')['answer'])
+            chat.return_value = reply('check_refund', 'RD-1002')
+            self.assertIn('whole order RD-1002', ask('Can I return my USB C hub?')['answer'])
+            cart = dict(items=[dict(product_id='PRD-002', quantity=1)], total_pence=1500,
+                        request_id=str(uuid4()), confirmed=True)
+            oid = self.client.post('/api/orders/checkout', headers=a, json=cart).json()['order_id']
+            clarification = ask('Where is my Wireless Mouse?')
+            self.assertIn(oid, clarification['answer'])
+            self.assertIn('RD-1001', clarification['answer'])
+            self.assertIsNone(clarification['tool_used'])
+            self.assertEqual(chat.call_count, 2)
+            chat.return_value = reply('lookup_order', oid)
+            self.assertIn('processing', ask('Where is my mouse '+oid+'?')['answer'])
+
+    def test_product_refund_status_tracks_approval_separately_from_execution(self):
+        from types import SimpleNamespace as NS
+        customer = self.role(self.a)
+        cart = dict(items=[dict(product_id='PRD-005', quantity=1)], total_pence=5900,
+                    request_id=str(uuid4()), confirmed=True)
+        oid = self.client.post('/api/orders/checkout', headers=customer, json=cart).json()['order_id']
+        terms = dict(confirmed=True, amount_pence=5900, currency='GBP', policy_version='demo-v1')
+        proposal = self.client.post('/api/orders/'+oid+'/refund-proposals', headers=customer, json=terms)
+        path = '/api/staff/proposals/'+proposal.json()['proposal']['proposal_id']
+
+        def ask(tool, stage):
+            call = NS(function=NS(name=tool, arguments={'order_id': oid}))
+            reply = NS(done_reason='stop', message=NS(content='', tool_calls=[call]))
+            with patch.dict(os.environ, {'GROQ_API_KEY': 'mock'}), patch('hosted_model.HostedClient.chat', return_value=reply):
+                r = self.client.post('/api/support/investigate', headers=customer,
+                                     json={'question': 'Has my Mechanical Keyboard been refunded?'})
+            self.assertEqual(r.status_code, 200, r.text)
+            data = r.json()
+            self.assertEqual(data['actions_performed'], [])
+            self.assertEqual(data['evidence'], {'order_id': oid, 'refund_status': stage})
+            self.assertIn('£59.00', data['answer'])
+            return data['answer']
+
+        self.assertIn('awaiting', ask('lookup_order', 'pending_approval'))
+        staff = self.role(self.a, 'staff')
+        decision = dict(confirmed=True, decision='approved', reason='Not dispatched.')
+        self.assertEqual(self.client.post(path+'/decision', headers=staff, json=decision).status_code, 200)
+        customer = self.role(self.a)
+        self.assertIn('not been issued', ask('check_refund', 'approved_not_executed'))
+        order = self.client.get('/api/orders/'+oid, headers=customer).json()['order']
+        self.assertEqual(order['refunded_pence'], 0)
+        staff = self.role(self.a, 'staff')
+        self.assertEqual(self.client.post(path+'/execute', headers=staff, json=terms | dict(order_id=oid)).status_code, 200)
+        customer = self.role(self.a)
+        self.assertIn('completed', ask('check_refund', 'simulated_completed'))

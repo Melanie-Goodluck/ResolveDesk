@@ -37,3 +37,19 @@ label{display:block;font-size:14px;font-weight:600;color:var(--ink)}input:not([t
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
 .public-demo #login-form,.public-demo #staff-login-form,.public-demo #login {display:none}
+
+/* Shopping and order confirmation */
+#cart-count {margin-left:auto;font-size:13px;background:#ffffff24;border-radius:16px;min-width:24px;padding:2px 6px;text-align:center}
+.product-meta .button, #product-content .button {margin:6px 6px 0 0}
+.cart-summary {align-self:start}
+.cart-summary button {margin-top:10px}
+.cart-row select {width:auto;margin:6px 6px 0 0}
+.cart-row .button {padding:8px 10px}
+.cart-row h3, .order-card h3 {overflow-wrap:anywhere}
+#placed {background:#e1f7ef;color:#105841;padding:16px;border-radius:10px}
+#ask-order {margin-bottom:18px}
+@media(max-width:600px){
+ .item.cart-row {display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px}
+ .item.cart-row img {width:52px;height:52px}
+ .item.cart-row strong {grid-column:2}
+}

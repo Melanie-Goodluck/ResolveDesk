@@ -3,7 +3,7 @@ from contextlib import closing
 from database import connect_existing
 
 
-def list_customer_requests(customer_id, limit=20, offset=0, db_path=None):
+def list_customer_requests(customer_id, limit=20, offset=0, db_path=None, *, order_id=None):
     if not isinstance(customer_id, str) or not customer_id.strip():
         raise ValueError('Customer identity is required.')
     if type(limit) is not int or not 1 <= limit <= 100 or type(offset) is not int or offset < 0:
@@ -14,8 +14,12 @@ def list_customer_requests(customer_id, limit=20, offset=0, db_path=None):
         if 'refund_proposals' not in tables:
             return {'requests':[], 'total':0, 'has_more':False}
         scope='FROM refund_proposals p JOIN orders o ON o.order_id=p.order_id AND o.customer_id=p.customer_id WHERE p.customer_id=?'
-        total=conn.execute('SELECT COUNT(*) '+scope,(customer_id,)).fetchone()[0]
-        proposals=conn.execute('SELECT p.* '+scope+' ORDER BY p.created_at DESC,p.proposal_id DESC LIMIT ? OFFSET ?', (customer_id,limit,offset)).fetchall()
+        params = (customer_id,)
+        if order_id is not None:
+            scope += ' AND p.order_id=?'
+            params += (order_id,)
+        total=conn.execute('SELECT COUNT(*) '+scope,params).fetchone()[0]
+        proposals=conn.execute('SELECT p.* '+scope+' ORDER BY p.created_at DESC,p.proposal_id DESC LIMIT ? OFFSET ?', params+(limit,offset)).fetchall()
         requests=[]
         for p in proposals:
             d=conn.execute('SELECT * FROM proposal_decisions WHERE proposal_id=?',(p['proposal_id'],)).fetchone() if 'proposal_decisions' in tables else None

@@ -27,7 +27,7 @@ Hard-refresh the browser once after installing. Confirm there are twelve product
 
 All twelve products use local SVG illustrations. These fictional products are clearly described as demonstration items. A later photography pass should use owned or suitably licensed photos that match the listed products and maintain consistent backgrounds, lighting and crop. No external image service or paid dependency is added.
 
-This update adds product browsing, not stock management, a shopping basket, checkout or payments.
+Use Add to cart to start simulated checkout. No stock or payments are involved.
 
 ## Validation
 

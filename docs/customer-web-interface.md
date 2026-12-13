@@ -27,7 +27,7 @@ No migration is needed for this update. The existing order and product migration
 
 The catalogue price is today's stored catalogue price. Order items show the price saved for that purchase; changing a catalogue price does not rewrite an old order.
 
-This is a fictional support demo. Recorded refunds are simulated. There is no checkout, stock management, payment processing, customer AI chat or staff web workspace in this update. Existing command-line workflows remain available.
+The current app supports simulated checkout, customer chat and staff review. No payment service or stock management is connected.
 
 ## Authentication in simple terms
 

@@ -12,6 +12,7 @@ from pathlib import Path as FilePath
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field
 import auth_store
+from shopping import Checkout, place_order, resolve_product, with_refund_status
 from order_tools import get_order, list_customer_orders
 
 
@@ -122,8 +123,20 @@ def customer_user(user: Annotated[dict, Depends(current_user)]):
     return user
 
 
+@app.post('/api/orders/checkout', tags=['Customer orders'])
+def checkout(body: Checkout, user: Annotated[dict, Depends(customer_user)]):
+    try:
+        return place_order(body, user['customer_id'])
+    except (sqlite3.Error, RuntimeError):
+        raise HTTPException(503, 'Checkout unavailable. Check My orders before retrying.') from None
+
+
+class Purchase(OrderDetails):
+    products: list[str]
+
+
 class OrderListResponse(BaseModel):
-    orders: list[OrderDetails]
+    orders: list[Purchase]
     total: int
     limit: int
     offset: int
@@ -135,9 +148,10 @@ def read_customer_orders(
     user: Annotated[dict, Depends(customer_user)],
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
     offset: Annotated[int, Query(ge=0)] = 0,
+    newest: bool = False,
 ):
     try:
-        return list_customer_orders(user['customer_id'], limit=limit, offset=offset)
+        return list_customer_orders(user['customer_id'], limit=limit, offset=offset, newest=newest)
     except (sqlite3.Error, RuntimeError):
         raise HTTPException(503, 'Order service unavailable.') from None
 
@@ -241,6 +255,9 @@ def support_investigate(request: Request, payload: SupportRequest, user: Annotat
     if not _support_slot.acquire(blocking=False):
         raise HTTPException(503, 'Support is busy. Please try again shortly.', headers={'Retry-After': '5'})
     try:
+        question, clarification = resolve_product(payload.question, user['customer_id'])
+        if clarification:
+            return clarification
         if hasattr(request.app.state, 'demo_store'):
             from hosted_model import HostedClient
             from public_demo import DemoLimit, DemoExpired
@@ -252,8 +269,14 @@ def support_investigate(request: Request, payload: SupportRequest, user: Annotat
                 raise HTTPException(429, 'The free AI demo has reached its usage limit. Please try later or use the order pages.') from None
             except DemoExpired:
                 raise HTTPException(401, 'Start a fresh demo from the toolbar.') from None
-            return investigate_support(payload.question, user['customer_id'], model_client=HostedClient())
-        return investigate_support(payload.question, user['customer_id'])
+            response = investigate_support(question, user['customer_id'], model_client=HostedClient())
+        else:
+            response = investigate_support(question, user['customer_id'])
+        if question != payload.question and response['tool_used'] == 'check_refund':
+            oid = response['evidence'].get('order_id')
+            if oid:
+                response['answer'] = f'For the whole order {oid}: ' + response['answer']
+        return with_refund_status(response, payload.question, user['customer_id'])
     except SupportUnavailable:
         if hasattr(request.app.state, 'demo_store'):
             raise HTTPException(503, 'Hosted AI is temporarily unavailable. Orders, refunds and support cases still work.') from None

@@ -4,7 +4,7 @@
 
 ResolveDesk is a customer support application for a fictional shop. An AI assistant routes questions about deliveries and refunds. The application checks the order records and refund rules, and staff review requests before any simulated refund.
 
-**Try it without an account:** Select **Try customer**, open **Support** and ask “Why is RD-1001 delayed?” Then check whether RD-1002 qualifies for a refund. Submit the demo request and choose **Try staff** to review it. Approval and execution are separate steps. No real money moves.
+**Try it without an account:** Choose **Try customer**, open the catalogue and add a Monitor Riser to your cart. Review and place your demo order. In **Support**, ask “Where is my Monitor Riser?” Open the purchase in **My orders** and select **Get support for this order** to check refund eligibility. Submit the request and switch to **Try staff** to review it. No money moves.
 
 The free site may take 50 seconds or more to wake up. Each visitor gets a temporary workspace that resets after an hour or a server restart. Use fictional details only.
 
@@ -13,7 +13,8 @@ The free site may take 50 seconds or more to wake up. Each visitor gets a tempor
 ## What you can do
 
 - Browse twelve fictional products, search and filter the catalogue, and open individual product pages.
-- Sign in as a customer to view owned orders and recorded delivery information.
+- Adjust quantities in your cart and confirm a simulated order. No address or payment details are collected.
+- Find purchases by product name in My orders. Repeated purchases have distinct order references.
 - Ask about one order at a time using Groq in the public demo or Ollama locally.
 - Check cancellation/refund eligibility and explicitly submit a request for staff approval.
 - Review requests as staff, record a decision, and separately execute an approved refund simulation.
@@ -37,7 +38,7 @@ flowchart TD
 
 Customers and staff use the browser interface. Access checks validate sessions, roles and order ownership before requests reach the read-only support service or confirmed workflow actions. Groq runs the hosted model and Ollama runs the local model. SQLite stores application records.
 
-The support service validates model-selected tools and arguments before looking up records or checking eligibility. Customer identity comes from the authenticated session. Application code formats the factual response; the model does not receive unrestricted database or refund execution access.
+For questions without an order number, Python matches catalogue names and selected shortcuts (such as “mouse”) against the signed-in customer’s purchases. Multiple matches prompt clarification before model routing. The support service validates model-selected tools and arguments before looking up records or checking eligibility. Customer identity comes from the authenticated session. Application code formats the factual response; the model does not receive unrestricted database or refund execution access.
 
 An invalid native tool response can trigger one structured-JSON recovery attempt. A valid but semantically incorrect route can still fail. This is tool-based routing, not retrieval-augmented generation, fine-tuning or an autonomous payment agent.
 
@@ -130,7 +131,7 @@ See [evaluation methodology](docs/agent-evaluation.md), [new-wording cases](docs
 
 ## Scope and remaining work
 
-This is a demonstration, not a production commerce service. There is no cart, checkout, real stock, real payment integration, email notification or public account registration. Seed delivery dates are historical examples, not live promises.
+This is a demonstration, not a production commerce service. There is no real stock, real payment integration, email notification or public account registration. Seed delivery dates are historical examples, not live promises.
 
 Remaining work includes a systematic keyboard/accessibility and loading/error-state review, and independent model evaluation beyond these development cases. The owner completed the main post-redesign refund and support-case browser walkthroughs on 9 December 2026; see the verification notes for their scope. Direct dependencies are pinned, but the build is not fully locked transitively. Passing CI does not certify production security or accessibility.
 

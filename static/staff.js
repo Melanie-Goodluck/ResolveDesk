@@ -52,6 +52,9 @@ const controller=ResolveDeskStaff.createStaffController({
   },
   failed(){$('staff-decision-form').hidden=true;$('staff-execute-review').hidden=true;},
   saved(result){$('staff-execute-review').hidden=true;$('staff-decision-form').hidden=true;$('staff-review-title').textContent='Decision recorded';$('staff-detail').replaceChildren();const historyButton=el('button','View saved decision','button secondary');historyButton.type='button';historyButton.addEventListener('click',()=>controller.select(result.execution?result.execution.proposal_id:result.proposal_id));$('staff-detail').append(historyButton);$('staff-result').textContent=`Decision recorded: ${result.status}. Reviewer: ${result.reviewer_id}. Recorded: ${new Date(result.decided_at).toLocaleString('en-GB')}. No refund was executed.\nReason: ${result.reason}`;
+   if(result.status==='approved' && !result.execution){
+    $('staff-result').textContent+='\nNext: select “View saved decision”, then “Review simulated refund” to check the amount before confirming.';
+   }
    if(result.execution){const e=result.execution;$('staff-review-title').textContent='Simulation recorded';$('staff-result').textContent=`${result.executed_now?'Simulated refund completed.':'This simulated refund was already completed. No duplicate was created.'} Order: ${e.order_id}. Amount: ${money(e.amount_pence,e.currency)}. Execution ID: ${e.execution_id}. Executor: ${e.executor_id}. Recorded: ${new Date(e.executed_at).toLocaleString('en-GB')}. No real money moved.`;}
    // Remove the decided row by reloading once the controller releases its busy flag.
    queueMicrotask(()=>{state.offset=0;loadQueue();});

@@ -35,12 +35,13 @@
     panel.setAttribute('aria-label', 'Public demo controls');
     const title = document.createElement('strong'); title.textContent = 'Try ResolveDesk';
     const details = document.createElement('p');
-    details.textContent = 'Try a refund request as a customer, then switch to staff to review it. Your demo resets after an hour or if the server restarts. Use fictional details only.';
+    details.textContent = 'Shop as a customer, ask about a product you ordered, then switch to staff to review a refund request. Your demo resets after an hour or if the server restarts. Use fictional details only.';
     const status = document.createElement('p'); status.setAttribute('role', 'status');
     status.textContent = error || (info.ai_available ? 'Support questions go to Groq (GPT-OSS 20B). AI replies may pause if the demo reaches its free usage limit.' : 'AI replies are unavailable. You can still explore orders, refunds and support cases.');
     const controls = document.createElement('div');
     for (const [label, role, target] of [['Try customer', 'customer', '/#orders'], ['Try staff', 'staff', '/staff']]) {
       const button = document.createElement('button'); button.textContent = label; button.disabled = Boolean(error);
+      if (role === 'customer') button.id = 'try-customer';
       button.addEventListener('click', async () => {
         for (const b of controls.querySelectorAll('button')) b.disabled = true;
         status.textContent = 'Opening your demo role…';
@@ -49,7 +50,7 @@
           const data = await response.json();
           if (!response.ok) throw Error(data.detail || 'Could not open this role.');
           ResolveDeskAuth.save(data);
-          location.assign(target);
+          location.assign(role === 'customer' && location.hash === '#cart' ? '/#cart' : target);
           if (location.pathname === '/' && role === 'customer') location.reload();
         } catch (e) {
           status.textContent = e.message;
@@ -61,7 +62,11 @@
     const reset = document.createElement('button'); reset.textContent = 'Start a fresh demo';
     reset.addEventListener('click', () => {
       if (!window.confirm('Start a fresh workspace? Your current demo progress will no longer be accessible in this tab.')) return;
-      sessionStorage.removeItem(key); ResolveDeskAuth.clear(); location.assign('/'); location.reload();
+      sessionStorage.removeItem("resolvedesk.cart"); sessionStorage.removeItem(key); ResolveDeskAuth.clear();
+      if (location.pathname === '/') {
+        history.replaceState(null, '', '/');
+        location.reload();
+      } else location.replace('/');
     });
     controls.append(reset);
     panel.append(title, details, controls, status);

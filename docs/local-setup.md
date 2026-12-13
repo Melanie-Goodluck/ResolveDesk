@@ -2,7 +2,7 @@
 
 This is the current setup guide. Earlier milestone documents describe the application at the time those features were introduced; their test totals and references to missing pages may be historical.
 
-ResolveDesk is a local portfolio demonstration: twelve fictional products, customer-owned demo orders, local AI support, staff assessment cases and simulated refunds. No real payments are taken. There is no public sign-up or checkout.
+ResolveDesk is a local portfolio demonstration: twelve fictional products, customer-owned demo orders, local AI support, staff assessment cases and simulated refunds. No real payments are taken. Checkout is simulated. There is no public sign-up.
 
 ## Requirements
 

@@ -2,6 +2,16 @@
 
 This is a suggested presentation script and verification checklist, not a claim that every step has already been retested. Allow about 8–12 minutes for a full walkthrough, plus local model response time.
 
+## Try the shopping flow
+
+1. In the public demo, select **Try customer**. Add a Monitor Riser to your cart. Change the quantity and check the total before selecting **Review order** and **Place demo order**.
+2. Check the confirmation and open **My orders**. The newest purchase appears first with its product names and separate order reference.
+3. Ask **Where is my Monitor Riser?** in Support. Buy another in a separate order and ask again. Expect a request to repeat the question with a specific order number.
+4. Open the purchase you want, select **Get support for this order**, then check eligibility. Refunds apply to the entire order. Confirm the request and switch to **Try staff** to review it. Approval and execution are separate.
+5. **Start a fresh demo** clears the cart and restores the three sample customer orders in a new workspace.
+
+The cart stays in this browser tab. The API checks quantities (1–10 per product), calculates the price from the catalogue, and saves the order and its items together. Retrying the same checkout returns its original reference. Each customer can create up to 50 demo orders. RD-1005 remains reserved for the optional local fixture.
+
 ## Prepare
 
 Complete [local setup](local-setup.md) or [Docker setup](docker-setup.md). For Docker, open http://127.0.0.1:8001, keep Docker Desktop and host Ollama running, and check `docker compose ps` and `docker compose exec app python check_ollama.py`.
@@ -31,7 +41,7 @@ Sign in as customer1 and open My orders. Open RD-1001, then ask Support:
 
 > Where is my order RD-1001?
 
-Compare the response with the order record: shipped, delayed, depot disruption, recorded delivery estimate. Explain that the estimate is seed data, not a fresh courier prediction. Each question needs its own order number; the assistant does not remember earlier messages.
+Compare the response with the order record: shipped, delayed, depot disruption, recorded delivery estimate. Explain that the estimate is seed data, not a fresh courier prediction. Each question needs a product name or order number; the assistant does not remember earlier messages.
 
 **Say:** “The model routes the question. The application checks the signed-in customer's records and formats the factual answer.”
 

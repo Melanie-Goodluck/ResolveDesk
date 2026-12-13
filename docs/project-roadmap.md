@@ -32,7 +32,7 @@ The visual redesign is implemented. The remaining items concern systematic inter
 - [x] Expand from six to twelve demo products while preserving order history.
 - [x] Check migration, API, images and desktop browsing.
 - [x] Review a consistent AI-generated product image direction; add twelve local assets and explain why fictional products use generated imagery.
-- [ ] Consider cart and simulated checkout as a separate scope decision.
+- [x] Add a cart, simulated checkout, product names in order history and customer-scoped name matching in Support.
 
 ## Final packaging
 

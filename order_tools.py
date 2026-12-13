@@ -25,7 +25,7 @@ def get_order(order_id: str, customer_id: str, db_path=None, *, connection=None)
     return {'ok': True, 'snapshot_date': snapshot, 'order': order}
 
 
-def list_customer_orders(customer_id: str, db_path=None, *, limit=20, offset=0) -> dict:
+def list_customer_orders(customer_id: str, db_path=None, *, limit=20, offset=0, newest=False) -> dict:
     """Return one bounded page of owned orders, with a consistent total count."""
     if not isinstance(customer_id, str) or not customer_id.strip():
         raise ValueError('Customer identity required.')
@@ -39,7 +39,14 @@ def list_customer_orders(customer_id: str, db_path=None, *, limit=20, offset=0) 
                                    (customer_id.strip(),)).fetchone()[0]
         rows = connection.execute('''SELECT order_id,order_status,delivery_status,
             delivery_note,estimated_delivery_date,currency,total_pence,refunded_pence
-            FROM orders WHERE customer_id=? ORDER BY order_id ASC LIMIT ? OFFSET ?''',
-            (customer_id.strip(), limit, offset)).fetchall()
-        return {'orders': [dict(row) for row in rows], 'total': total,
+            FROM orders WHERE customer_id=? ORDER BY CASE WHEN ? THEN rowid END DESC, order_id ASC LIMIT ? OFFSET ?''',
+            (customer_id.strip(), newest, limit, offset)).fetchall()
+        products = {row['order_id']: [] for row in rows}
+        if rows and connection.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='order_items'").fetchone():
+            placeholders = ','.join('?' for _ in rows)
+            for oid, name, qty in connection.execute(
+                    f'SELECT order_id,product_name,quantity FROM order_items WHERE order_id IN ({placeholders}) ORDER BY line_number',
+                    tuple(products)):
+                products[oid].append(name if qty == 1 else f'{name} × {qty}')
+        return {'orders': [dict(row, products=products[row['order_id']]) for row in rows], 'total': total,
                 'limit': limit, 'offset': offset, 'has_more': offset + len(rows) < total}
